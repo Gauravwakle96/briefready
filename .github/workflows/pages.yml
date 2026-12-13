@@ -31,6 +31,13 @@ jobs:
       - run: npm run test:e2e:ai
         env:
           BRIEFREADY_BROWSER: chrome
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-static-failures
+          path: test-results/static
+          retention-days: 5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
