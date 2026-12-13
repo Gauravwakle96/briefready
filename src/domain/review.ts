@@ -1,5 +1,7 @@
 import { canEnterLaunch, decisionId, usesBookingLink } from './model'
 import type { Analysis, Decision, Kind, Phase, Source, Status } from './model'
+import { deriveDependencies } from './dependencies'
+import { timelineConflicts } from './commitments'
 
 export interface Patch {
   id: string
@@ -15,6 +17,7 @@ export interface Event {
   patches?: Patch[]
   wording?: WordingPatch[]
   undoOf?: number
+  change?: { before: string; after: string }
 }
 export interface Review {
   analysis: Analysis
@@ -30,7 +33,7 @@ export interface Review {
 
 export function startReview(analysis: Analysis): Review {
   return {
-    analysis, sources: [analysis.source], decisions: analysis.decisions,
+    analysis, sources: [analysis.source], decisions: analysis.decisions.filter(d => !d.derived),
     wording: {}, notes: {}, questionWording: {}, done: {}, removed: {},
     history: [{ seq: 1, type: 'analysis', title: 'Reviewed the original request' }],
   }
@@ -41,8 +44,9 @@ export function event(state: Review, entry: Omit<Event, 'seq'>): Event[] {
 }
 
 export function visibleDecisions(state: Review) {
-  const byId = new Map(state.decisions.map(d => [decisionId(d.topic, d.phase), d]))
-  return state.decisions.filter(d => {
+  const explicit = state.decisions.filter(d => !d.derived)
+  const byId = new Map(explicit.filter(d => d.kind !== 'conditional').map(d => [decisionId(d.topic, d.phase), d]))
+  const filtered = explicit.filter(d => {
     if (d.topic === 'reservation-method' || d.topic === 'reservation-url') {
       const parent = byId.get(decisionId('reservations', d.phase))
       if (!parent || parent.kind !== 'deliverable' || parent.status !== 'confirmed') return false
@@ -57,6 +61,8 @@ export function visibleDecisions(state: Review) {
     }
     return true
   })
+  return [...filtered, ...timelineConflicts(filtered.map(d => state.wording[d.id] !== undefined ? { ...d, value: state.wording[d.id] } : d)),
+    ...deriveDependencies(filtered)]
 }
 
 export const checkedValue = (state: Review, d: Decision) => state.wording[d.id] ?? d.value
@@ -64,17 +70,24 @@ export const checkedValue = (state: Review, d: Decision) => state.wording[d.id] 
 export interface Correction { value: string; status: Status; kind: Kind; phase: Phase }
 
 export function correctDecision(state: Review, id: string, values: Correction): Review {
-  const original = state.decisions.find(d => d.id === id)
+  const original = state.decisions.find(d => d.id === id) ?? visibleDecisions(state).find(d => d.id === id)
   const value = values.value.trim()
-  if (!original || !value) return state
+  if (!original || !value || original.derived && original.kind === 'conflict') return state
   if (values.status === original.status && values.kind === original.kind && values.phase === original.phase
       && checkedValue(state, original) === value) return state
-  const decision: Decision = { ...original, status: values.status, kind: values.kind, phase: values.phase,
+  const decision: Decision = { ...original, status: ['conflict', 'conditional', 'coverage'].includes(values.kind) ? 'unclear' : values.status,
+    kind: values.kind, phase: values.phase, derived: undefined, aiSuggestion: undefined, alternatives: undefined,
     authorProvided: true, explanation: 'The reviewer corrected this finding. Its original evidence is preserved.' }
   return {
     ...state, wording: { ...state.wording, [id]: value },
-    decisions: state.decisions.map(d => d.id === id ? decision : d),
-    history: event(state, { type: 'edit', title: 'Corrected ' + original.label }),
+    decisions: applyPatches(state.decisions, [{ id, after: decision }], 'after'),
+    history: event(state, {
+      type: 'edit', title: 'Corrected ' + original.label,
+      change: {
+        before: [original.status, original.kind, original.phase, checkedValue(state, original)].join(' · '),
+        after: [decision.status, decision.kind, decision.phase, value].join(' · '),
+      },
+    }),
   }
 }
 
@@ -83,14 +96,14 @@ export function editLine(state: Review, id: string, text: string): Review {
   const value = text.trim()
   if (!d || !value || value === checkedValue(state, d)) return state
   return { ...state, wording: { ...state.wording, [id]: value },
-    history: event(state, { type: 'edit', title: 'Edited ' + d.label }) }
+    history: event(state, { type: 'edit', title: 'Edited ' + d.label, change: { before: checkedValue(state, d), after: value } }) }
 }
 
 export function editNote(state: Review, section: string, text: string): Review {
   const value = text.trim()
   if ((state.notes[section] ?? '') === value) return state
   return { ...state, notes: { ...state.notes, [section]: value },
-    history: event(state, { type: 'edit', title: 'Edited note in ' + section }) }
+    history: event(state, { type: 'edit', title: 'Edited note in ' + section, change: { before: state.notes[section] ?? '', after: value } }) }
 }
 
 export function editQuestion(state: Review, id: string, original: string, wording: string): Review {
@@ -104,7 +117,9 @@ export function editQuestion(state: Review, id: string, original: string, wordin
     if (overrides[id]?.original === original && overrides[id].text === text) return state
     overrides[id] = { original, text }
   }
-  return { ...state, questionWording: overrides, history: event(state, { type: 'edit', title: 'Edited a client question' }) }
+  return { ...state, questionWording: overrides, history: event(state, {
+    type: 'edit', title: 'Edited a client question', change: { before: state.questionWording[id]?.text ?? original, after: text },
+  }) }
 }
 
 export function addManual(state: Review, text: string): Review {
@@ -113,7 +128,9 @@ export function addManual(state: Review, text: string): Review {
   const id = 'manual-' + (state.history.length + 1)
   const d: Decision = { id, topic: id, value, label: value, kind: 'deliverable', status: 'confirmed',
     phase: 'launch', citations: [], authorProvided: true, explanation: 'Added by the reviewer to the brief and checklist.' }
-  return { ...state, decisions: [...state.decisions, d], history: event(state, { type: 'edit', title: 'Added a reviewer checklist item' }) }
+  return { ...state, decisions: [...state.decisions, d], history: event(state, {
+    type: 'edit', title: 'Added a reviewer checklist item', change: { before: '', after: value },
+  }) }
 }
 
 export function setChecklistFlag(state: Review, id: string, flag: 'done' | 'removed', value: boolean): Review {

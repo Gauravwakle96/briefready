@@ -29,7 +29,7 @@ Status is Confirmed, Unclear or Missing. Decision kind, phase and conditions are
 
 A reply preview contains the targeted decision, prior and proposed values, exact reply source, affected records, remaining gaps and the current revision. Apply rejects a stale preview. Previously edited wording requires a choice. A contradictory reply requires explicit review. Undo restores the affected record patches and wording only when their corresponding values are still current. Other decisions and their edits survive. The history retains both the reply and the undo entry.
 
-React and strict TypeScript implement the UI and contracts. Vite bundles the app and its worker. CSS handles transitions, the product preview and reduced motion. React renders project strings as text. There is no runtime LLM, analytics, backend, login, remote font, service worker or project storage. The hosting origin serves the static app over HTTPS. The clipboard is the only data export action.
+React and strict TypeScript implement the UI and contracts. Vite bundles the app and its worker. CSS handles transitions, the product preview and reduced motion. React renders project strings as text. The original static release runs over HTTPS with no backend and no account or durable project storage. The optional AI integration uses a separate server build. [AI architecture, privacy and verification](AI.md)
 
 ## Three improvements under review
 
@@ -39,7 +39,7 @@ React and strict TypeScript implement the UI and contracts. Vite bundles the app
 | Say which decision the question blocks | A booking link and a custom form require different effort. Scope-changing decisions precede date, ownership and design preferences. Each question has an explanation. The copied message contains only client-facing questions. | Pottery questions, rule tests and browser walkthrough |
 | Apply a client reply with a visible change | The existing-link reply updates the reservation line, keeps the URL open and can be reversed. The same flow handles ownership or a date. Stale, vague and manual-edit cases are covered. | State and browser tests, reply preview screenshot and history |
 
-## Test observations
+## Static release test observations
 
 | Local release check | Observed result |
 | --- | --- |
@@ -63,6 +63,19 @@ The judge walkthrough was recorded directly against the public Pages build at re
 
 [Captioned walkthrough](https://gauravwakle96.github.io/BriefReady/demo/) · [Public deployment run for the recorded build](https://github.com/Gauravwakle96/BriefReady/actions/runs/48655147619) · [Accessibility scan](evidence/accessibility.json)
 
+## Local AI and MediConnect verification
+
+| Check | Observed result |
+| --- | --- |
+| Lint, type check and both production builds | Passed with Node 24.14.1. Rollup removed two misplaced annotations in Zod and finished both builds. |
+| Vitest | 149/149 passed, including structured output, consent, bounded retries, evidence checks and the MediConnect regression cases. The V8 report for the domain and server modules measured 90.81% line and 78.28% branch coverage. Browser coverage is reported separately. |
+| Deterministic evaluation | 20/20 passed against the existing engineering labels. The checklist matched 37/37 expected launch items with zero unexpected items. All 69 citation slices matched. |
+| Chrome and axe | 20/20 browser-only and 5/5 AI browser tests passed. The AI suite uses simulated upstream responses. The browser-only suite exercised the MediConnect payment resolution and Undo, keeping both budget and deadline conflicts visible. Automated axe scans reported zero violations in the seven tested browser-only screens and states and the AI consent screen. |
+| Dependency audit and credential scan | npm reported zero vulnerabilities. The credential scan reported zero matches in repository text and built assets. |
+| Node startup | The AI build started on loopback port 4179. With no keys configured, the status route reported zero providers and the analysis API returned the local-fallback status. |
+
+The MediConnect fixture reproduces the two supplied payment statements. The other healthcare details are synthetic. The AI browser suite and live synthetic provider checks cover connectivity, exact citations and fallback. Independent assessment of interpretation quality is pending. The public Pages site serves the earlier static release. The changes above are in the local checkout. [AI architecture, pricing and privacy](AI.md) · [MediConnect fixture](../tests/fixtures/mediconnect.ts)
+
 ## Team and material disclosures
 
 | Participant | Planned responsibility |
@@ -72,13 +85,13 @@ The judge walkthrough was recorded directly against the public Pages build at re
 | Rudransh Jaiswal | Responsive workspace, editing, highlighting, motion and accessibility |
 | Pranad Bhale | Evaluation cases, browser verification, freelancer pilot and regression evidence |
 
-Gaurav supplied the problem, team roster, workflow and acceptance scenarios. OpenAI Codex significantly assisted with the initial scaffold, implementation, fixtures, documentation and automated verification. Team members should record their actual personal work and explain it before submitting contributions. This register records planned ownership only.
+Gaurav supplied the problem, team roster, workflow and acceptance scenarios. OpenAI Codex significantly assisted with the initial scaffold, implementation, fixtures, documentation and automated verification, including the Gemini and Groq integration, consent flow and MediConnect regression tests. Team members should record their actual personal work and explain it before submitting contributions. This register records planned ownership only.
 
 React/React DOM (MIT), Vite and its React plugin (MIT), TypeScript (Apache-2.0), ESLint and Vitest (MIT), Playwright (Apache-2.0), axe-core (MPL-2.0), Lucide (ISC, with inherited icon notices), and locally hosted Geist (SIL OFL-1.1) are external components. Exact versions are in the lockfile. The team supplied the pottery example. The test inputs are synthetic engineering examples. The CSS, screens and text interactions were implemented in this repository. GitHub provides the repository, Actions and Pages hosting.
 
 ## Limitations and next evidence
 
-- Deterministic rules cover English website, portfolio and landing-page requests. Complex cross-sentence references, unfamiliar features, mixed-language messages, alternatives and subtle revision intent can need human correction. Inspect source evidence before sending the brief.
+- Local rules cover explicit English project instructions, with deeper coverage for websites and common software commitments. Complex references, unfamiliar features, mixed-language messages and subtle revision intent can need human correction. Inspect source evidence before sending the brief.
 - Relative date expressions are kept in client wording. A precise calendar date, locale or timezone may still need the client’s answer. Questions are qualitative decision priorities. The product does not calculate a monetary quote.
 - One tab supports one review. Copy before reload. There is no account sync, durable project history or multi-user editing.
 - Automated checks are engineering evidence. Three freelancer sessions, two independent label reviewers, a usability-driven fix/retest and each member’s actual contribution declaration remain open. Native Safari, Firefox and real assistive-technology user sessions are additional coverage opportunities.

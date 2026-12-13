@@ -1,33 +1,39 @@
-import { canEnterLaunch, citationText, kindLabels, PENDING, phaseLabels } from './model'
+import { canEnterLaunch, citationLocation, citationText, kindLabels, PENDING, phaseLabels } from './model'
 import type { Decision } from './model'
 import { checkedValue, visibleDecisions } from './review'
 import type { Review } from './review'
 import { questions } from './questions'
 
-export const sections = ['Overview', 'Objectives', 'Deliverables', 'Features', 'Technical constraints', 'Timeline', 'Budget',
-  'Client responsibilities', 'Developer responsibilities', 'Exclusions', 'Future phases', 'Confirmed decisions', 'Open decisions', 'Definition of done'] as const
+export const sections = ['Overview', 'Objectives', 'Deliverables', 'Features', 'User roles', 'Technical constraints', 'Timeline', 'Budget',
+  'Client responsibilities', 'Developer responsibilities', 'Dependencies', 'Risks', 'Exclusions', 'Future phases', 'Confirmed decisions', 'Open decisions', 'Definition of done'] as const
 export type Section = typeof sections[number]
 
 export function sectionFor(d: Decision): Section {
   if (d.status !== 'confirmed') return 'Open decisions'
   if (d.phase !== 'launch') return 'Future phases'
-  if (d.kind === 'deliverable') return d.topic === 'scope' || d.topic.startsWith('page-') || d.authorProvided && !d.citations.length ? 'Deliverables' : 'Features'
+  if (d.kind === 'deliverable') return d.topic === 'scope' || d.topic.startsWith('page-') || d.topic.startsWith('requested-')
+    || d.topic.startsWith('ai-') || ['application', 'api', 'admin-dashboard', 'patient-portal', 'doctor-portal', 'hosting'].includes(d.topic)
+    || d.authorProvided && !d.citations.length ? 'Deliverables' : 'Features'
   const types: Partial<Record<Decision['kind'], Section>> = {
-    objective: 'Objectives', constraint: 'Technical constraints', timing: 'Timeline', budget: 'Budget',
+    overview: 'Overview', objective: 'Objectives', feature: 'Features', constraint: 'Technical constraints', timing: 'Timeline', budget: 'Budget',
     client: 'Client responsibilities', developer: 'Developer responsibilities', exclusion: 'Exclusions', acceptance: 'Definition of done', choice: 'Confirmed decisions',
+    role: 'User roles', dependency: 'Dependencies', risk: 'Risks',
   }
   return types[d.kind] ?? 'Open decisions'
 }
 
 export function lineText(state: Review, d: Decision) {
-  if (d.status !== 'confirmed') return d.label + ' — ' + PENDING + (state.wording[d.id] ? ' (' + state.wording[d.id] + ')' : '')
+  if (d.status !== 'confirmed') return d.label + ' — ' + PENDING
+    + (d.phase !== 'launch' ? ' (' + phaseLabels[d.phase] + ')' : '')
+    + (d.alternatives?.length ? ' · ' + d.alternatives.join(' / ') : '')
+    + (state.wording[d.id] ? ' (' + state.wording[d.id] + ')' : '')
   const phase = d.phase === 'launch' ? '' : phaseLabels[d.phase] + ' · '
   return phase + checkedValue(state, d)
 }
 
 export function sectionDecisions(state: Review, section: Section) {
   const decisions = visibleDecisions(state)
-  if (section === 'Overview') return decisions.filter(d => d.topic === 'scope' && canEnterLaunch(d))
+  if (section === 'Overview') return decisions.filter(d => sectionFor(d) === 'Overview' || d.topic === 'scope' && canEnterLaunch(d))
   return decisions.filter(d => sectionFor(d) === section)
 }
 export function checklist(state: Review) {
@@ -36,6 +42,7 @@ export function checklist(state: Review) {
 export function origin(state: Review, d: Decision) {
   if (state.wording[d.id] !== undefined || d.authorProvided) return 'Reviewer wording'
   if (d.citations.some(c => c.sourceId !== 'request')) return 'Client reply'
+  if (d.aiSuggestion) return 'AI suggestion'
   return d.citations.length ? 'Original request' : 'Open decision'
 }
 
@@ -54,12 +61,11 @@ export function exportBrief(state: Review) {
         if (number === undefined) {
           number = references.size + 1
           references.set(key, number)
-          const source = c.sourceId === 'request' ? 'Original request' : 'Client reply'
-          evidence.push('[' + number + '] ' + source + ' — “' + quote + '”')
+          evidence.push('[' + number + '] ' + citationLocation(c, state.sources) + ' — “' + quote + '”')
         }
         return '[' + number + ']'
       })
-      const attribution = tag === 'Reviewer wording' ? ' [reviewer wording]' : ''
+      const attribution = tag === 'Reviewer wording' ? ' [reviewer wording]' : tag === 'AI suggestion' ? ' [AI suggestion]' : ''
       return '- ' + value + attribution + (refs.length ? ' ' + refs.join(' ') : '')
     })
     if (state.notes[section]) lines.push('- ' + state.notes[section] + ' [reviewer note]')
@@ -72,8 +78,14 @@ export function exportChecklist(state: Review) {
   return checklist(state).map(d => (state.done[d.id] ? '[x] ' : '[ ] ') + checkedValue(state, d)
     + (origin(state, d) === 'Reviewer wording' ? ' [reviewer wording]' : '')).join('\n') || 'No confirmed launch deliverables.'
 }
-export function exportQuestions(state: Review) {
-  return reviewedQuestions(state).map((q, i) => (i + 1) + '. ' + q.text).join('\n') || 'No open client questions.'
+export type QuestionFormat = 'plain' | 'email' | 'chat'
+export function exportQuestions(state: Review, format: QuestionFormat = 'plain') {
+  const list = reviewedQuestions(state)
+  if (!list.length) return 'No open client questions.'
+  const numbered = list.map((q, i) => (i + 1) + '. ' + q.text).join(String.fromCharCode(10))
+  if (format === 'chat') return 'Hi! Quick check before we scope this out:' + (String.fromCharCode(10) + String.fromCharCode(10)) + list.map((q, i) => (i + 1) + ') ' + q.text).join(String.fromCharCode(10)) + String.fromCharCode(10) + 'Thanks!'
+  if (format === 'email') return 'Hi,' + (String.fromCharCode(10) + String.fromCharCode(10)) + 'Before we confirm the project scope and quote, could you clarify:' + (String.fromCharCode(10) + String.fromCharCode(10)) + numbered + String.fromCharCode(10) + String.fromCharCode(10) + 'Best regards'
+  return numbered
 }
 export function reviewedQuestions(state: Review) {
   return questions(visibleDecisions(state)).map(q => {
@@ -85,6 +97,7 @@ export function reviewedQuestions(state: Review) {
 
 export function related(state: Review, d: Decision) {
   return visibleDecisions(state).filter(other => other.id !== d.id && (other.topic === d.topic
+    || d.relatedTopics?.includes(other.topic) || other.relatedTopics?.includes(d.topic)
     || d.citations.some(c => other.citations.some(o => o.sourceId === c.sourceId && o.start === c.start && o.end === c.end))
     || (d.topic.startsWith('reservation') && other.topic.startsWith('reservation'))))
 }

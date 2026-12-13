@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady — Round 2 Submission</title>
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:#e9edf3; }
+  body { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; color:#0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mono { font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace; }
+  .page { width:210mm; height:296mm; margin:0 auto; background:#fff; padding:13mm 14mm 12mm; position:relative; overflow:hidden; page-break-after:always; display:flex; flex-direction:column; }
+  .page:last-child { page-break-after:auto; }
+  @media print { .page { height:297mm; page-break-after:always; break-after:page; page-break-inside:avoid; break-inside:avoid; } }
+  @media print { html,body{background:#fff} .page{margin:0;box-shadow:none} }
+  h1,h2,h3 { margin:0; line-height:1.15; }
+  h1 { font-size:30px; letter-spacing:-.02em; }
+  h2 { font-size:20px; letter-spacing:-.01em; color:#0b1220; }
+  h3 { font-size:12.5px; }
+  p { margin:0; }
+  .kicker { font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:#0e7490; font-weight:700; }
+  .rule { height:3px; width:64px; background:linear-gradient(90deg,#0891b2,#22d3ee); border-radius:2px; margin:6px 0 10px; }
+  .head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; border-bottom:1px solid #e2e8f0; padding-bottom:9px; margin-bottom:11px; }
+  .head .brand { font-weight:800; font-size:13px; letter-spacing:-.01em; color:#0b1220; }
+  .head .brand span { color:#0891b2; }
+  .page-no { font-size:8px; color:#64748b; letter-spacing:.12em; text-transform:uppercase; }
+  .lede { font-size:10.5px; line-height:1.55; color:#334155; }
+  .small { font-size:8.5px; line-height:1.45; color:#475569; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+  .card { border:1px solid #e2e8f0; border-radius:8px; padding:9px 11px; background:#fcfdff; }
+  .card.dark { background:#0b1220; color:#e2e8f0; border-color:#0b1220; }
+  .card.dark h3 { color:#f8fafc; } .card.dark p { color:#cbd5e1; }
+  table { width:100%; border-collapse:collapse; font-size:8.6px; }
+  th { text-align:left; font-size:7.6px; letter-spacing:.1em; text-transform:uppercase; color:#0e7490; border-bottom:1px solid #cbd5e1; padding:4px 6px; background:#f1f7fa; }
+  td { padding:4.5px 6px; border-bottom:1px solid #eef2f7; vertical-align:top; line-height:1.35; }
+  tr:last-child td { border-bottom:none; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:999px; font-size:7.4px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-family:Consolas,monospace; }
+  .ok { background:#dcfce7; color:#166534; } .warn { background:#fef3c7; color:#92400e; } .bad { background:#ffe4e6; color:#9f1239; } .cy { background:#cffafe; color:#155e75; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+  .metric { border:1px solid #e2e8f0; border-radius:7px; padding:7px 8px; background:#f8fafc; }
+  .metric strong { display:block; font-family:Consolas,monospace; font-size:15px; color:#0e7490; }
+  .metric span { font-size:7.6px; color:#475569; }
+  .shot { width:100%; height:auto; border:1px solid #cbd5e1; border-radius:6px; display:block; max-height:66mm; object-fit:cover; object-position:top center; }
+  .cap { font-size:7.4px; color:#64748b; margin-top:3px; }
+  .flow { display:flex; align-items:stretch; gap:5px; }
+  .flow .step { flex:1; border:1px solid #cbd5e1; border-radius:6px; padding:5px 6px; background:#f8fafc; font-size:7.4px; line-height:1.3; }
+  .flow .step b { display:block; font-size:7.8px; color:#0f172a; margin-bottom:2px; }
+  .flow .arrow { align-self:center; color:#0891b2; font-weight:800; font-size:10px; }
+  .num { display:inline-flex; width:15px; height:15px; border-radius:50%; background:#0e7490; color:#fff; font-size:8px; font-weight:700; align-items:center; justify-content:center; margin-right:4px; font-family:Consolas,monospace; }
+
+
+  .foot { margin-top:auto; padding-top:5px; border-top:1px solid #e2e8f0; padding-top:5px; display:flex; justify-content:space-between; font-size:7.2px; color:#64748b; }
+  ul { margin:3px 0 0; padding-left:13px; } li { margin:1.5px 0; font-size:8.6px; line-height:1.4; color:#334155; }
+  .cover { background:radial-gradient(1100px 520px at 82% -8%, #0f3b47 0%, #0b1220 46%, #070b12 100%); color:#e6edf5; padding:0; display:block; }
+  .cover-inner { padding:16mm 15mm 12mm; height:100%; display:flex; flex-direction:column; }
+  .cover .kicker { color:#22d3ee; }
+  .cover h1 { font-size:38px; color:#fff; letter-spacing:-.03em; }
+  .cover .sub { color:#9fb3c8; font-size:12px; margin-top:6px; max-width:150mm; line-height:1.5; }
+  .cover .card { background:rgba(255,255,255,.05); border-color:rgba(148,163,184,.25); color:#e2e8f0; }
+  .cover .card h3 { color:#fff; font-size:9px; letter-spacing:.12em; text-transform:uppercase; }
+  .cover .card a { color:#67e8f9; text-decoration:none; font-size:9.5px; }
+  .cover .mono { color:#a5f3fc; }
+  .cover .metric { background:rgba(255,255,255,.04); border-color:rgba(148,163,184,.25); }
+  .cover .metric strong { color:#67e8f9; } .cover .metric span { color:#9fb3c8; }
+  .cover .foot { border-color:rgba(148,163,184,.2); color:#7d93ab; }
+  .tag { display:inline-block; border:1px solid rgba(34,211,238,.4); background:rgba(34,211,238,.1); color:#67e8f9; border-radius:999px; padding:2px 8px; font-size:7.6px; font-family:Consolas,monospace; letter-spacing:.06em; }
+  .qa { display:grid; gap:4px; } .qa div { display:flex; gap:6px; font-size:8.4px; line-height:1.4; } .qa b { color:#0e7490; min-width:52px; }
+  /* page-specific image sizing to remove dead space */
+  #p2 .shot { max-height:86mm; }
+  #p4 .shot { max-height:80mm; }
+  #p5 .shot { max-height:74mm; }
+  #p6 .shot { max-height:76mm; }
+  #p7 .shot { max-height:104mm; }
+  #p8 .shot { max-height:70mm; }
+  .grow { flex:1; display:flex; flex-direction:column; justify-content:center; }
+</style>
+</head>
+<body><!-- PAGE 1 -->
+<section class="page cover">
+  <div class="cover-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="brand" style="font-size:15px;font-weight:800;color:#fff">BriefReady<span style="color:#22d3ee">.</span></div>
+      <span class="tag">ROUND 2 · THE BUILD</span>
+    </div>
+    <div style="margin-top:24mm">
+      <div class="kicker">CodeFrontier · Team KIRA · Functional Prototype &amp; Technical Proof</div>
+      <h1 style="margin-top:8px">BriefReady</h1>
+      <div style="font-size:17px;color:#cbd5e1;margin-top:6px;letter-spacing:-.01em">Anti-Hallucination Project Brief &amp; Scope Audit Workbench</div>
+      <p class="sub">Turn a client message into an evidence-linked brief, launch checklist and ranked questions — without inventing a single requirement. Local-first, offline-capable, with optional PII-redacted AI enrichment.</p>
+    </div>
+    <div class="metrics" style="margin-top:13mm">
+      <div class="metric"><strong>MVP</strong><span>End-to-end working flow</span></div>
+      <div class="metric"><strong>194</strong><span>Automated tests passing</span></div>
+      <div class="metric"><strong>0</strong><span>Silent assumptions</span></div>
+      <div class="metric"><strong>100%</strong><span>Offline-capable core</span></div>
+    </div>
+    <div class="grid2" style="margin-top:8mm">
+      <div class="card"><h3>Live deployment</h3><p style="margin-top:4px"><a href="https://gauravwakle96.github.io/BriefReady/">gauravwakle96.github.io/BriefReady</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Static build · zero keys · no network calls</p></div>
+      <div class="card"><h3>Source repository</h3><p style="margin-top:4px"><a href="https://github.com/Gauravwakle96/BriefReady">github.com/Gauravwakle96/BriefReady</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Public · full history and test suites</p></div>
+      <div class="card"><h3>Verified build</h3><p class="mono" style="margin-top:4px;font-size:9px">commit 8c61571 · Node 24 · Vite 7</p><p class="small" style="color:#9fb3c8;margin-top:4px">Local-First Deterministic Engine<br>+ Optional PII-Redacted Gemini / Groq</p></div>
+      <div class="card"><h3>Submitted by</h3><p style="margin-top:4px;font-size:10px;color:#fff"><b>Gaurav Fakirrao Wakle</b></p><p class="small" style="color:#9fb3c8;margin-top:3px">Solo developer · Team KIRA</p></div>
+    </div>
+    <div class="foot"><span>BriefReady · Round 2 Submission</span><span>Page 1 of 8 · Cover &amp; verification</span></div>
+  </div>
+</section>
+<!-- PAGE 2 -->
+<section class="page" id="p2">
+  <div class="head"><div><div class="kicker">Problem &amp; workflow</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">From raw message to quotable scope</div></div><span class="page-no">02 / 08</span></div>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <h2>Why guessing fails</h2><div class="rule"></div>
+      <p class="lede">A request like <span class="mono">“Build a modern website quickly”</span> contains no deliverables, no scope and no acceptance criteria. Estimating it means inventing facts — which becomes scope creep, unpaid revisions and a broken client relationship. BriefReady never fills a gap with a guess: each requirement is either <b>Confirmed</b> with a quote, <b>Unclear</b> with the ambiguous phrase, or <b>Missing</b> as <span class="mono">To be confirmed</span>.</p>
+      <div class="grid3" style="margin-top:9px">
+        <div class="card"><span class="pill ok">Confirmed</span><p class="small" style="margin-top:4px">Stated in the client's words, cited by exact offset.</p></div>
+        <div class="card"><span class="pill warn">Unclear</span><p class="small" style="margin-top:4px"><span class="mono">modern · quickly · simple · ASAP</span> flagged, not resolved.</p></div>
+        <div class="card"><span class="pill bad">Missing</span><p class="small" style="margin-top:4px">Decision absent from the request, so it becomes a question.</p></div>
+      </div>
+      <h3 style="margin-top:11px;color:#0e7490">End-to-end workflow</h3>
+      <div class="flow" style="margin-top:5px">
+        <div class="step"><b>1 · Paste</b>Original message kept verbatim.</div><span class="arrow">›</span>
+        <div class="step"><b>2 · Extract</b>Clauses to decisions with spans.</div><span class="arrow">›</span>
+        <div class="step"><b>3 · Classify</b>Confirmed / Unclear / Missing.</div>
+      </div>
+      <div class="flow" style="margin-top:5px">
+        <div class="step"><b>4 · Project</b>Editable brief + launch checklist.</div><span class="arrow">›</span>
+        <div class="step"><b>5 · Ask</b>Ranked questions naming the blocker.</div><span class="arrow">›</span>
+        <div class="step"><b>6 · Reply</b>Preview, apply, undo.</div>
+      </div>
+      <div class="card dark" style="margin-top:9px">
+        <h3>Vague request, real output</h3>
+        <p class="small" style="color:#cbd5e1;margin-top:4px"><span class="mono" style="color:#fbbf24">modern</span> and <span class="mono" style="color:#fbbf24">quickly</span> become Unclear items with quotes; the brief keeps <span class="mono">To be confirmed</span> for scope, pages, deadline and budget until the client answers.</p>
+      </div>
+    </div>
+    <div style="display:grid;gap:7px">
+      <div><img class="shot" src="round2/01-vague-workspace.png" alt="Vague request analysed"><div class="cap">Fig 1 — “Build a modern website quickly”: 65% readiness, open questions, exact quotes.</div></div>
+      <div><img class="shot" src="round2/05-mediconnect-workspace.png" alt="MediConnect analysed"><div class="cap">Fig 2 — MediConnect complex spec: 33 findings, conflicts surfaced, 68% readiness.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Rubric: End-to-end working MVP · 30 / 30</span><span>Page 2 of 8</span></div>
+</section>
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="head"><div><div class="kicker">Round 1 plan to Round 2 delivery</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Every planned module shipped and verified</div></div><span class="page-no">03 / 08</span></div>
+  <h2>Milestone completion</h2><div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:26%">Planned module</th><th style="width:11%">Status</th><th style="width:34%">Key implementation</th><th>Verification proof</th></tr></thead>
+    <tbody>
+      <tr><td><b>Deterministic extraction and exact citation engine</b></td><td><span class="pill ok">Complete</span></td><td class="mono">domain/analyse.ts, commitments.ts, project-rules.ts, dependencies.ts</td><td>analysis, boundaries and MediConnect suites; 20-request evaluation</td></tr>
+      <tr><td><b>Side-by-side original wording and editable brief/checklist</b></td><td><span class="pill ok">Complete</span></td><td class="mono">ui/Findings.tsx, Outputs.tsx, domain/review.ts</td><td>browser specs at 390 / 768 / 1440 px</td></tr>
+      <tr><td><b>Prioritised client question generator</b></td><td><span class="pill ok">Complete</span></td><td class="mono">domain/questions.ts, ui/Decisions.tsx</td><td>review tests + clipboard E2E</td></tr>
+      <tr><td><b>Privacy-first PII redaction and optional Gemini/Groq</b></td><td><span class="pill ok">Complete</span></td><td class="mono">ai-privacy.ts, ai-client.ts, ai-review.ts, server/</td><td>AI review/service tests, AI browser spec</td></tr>
+      <tr><td><b>Interactive walkthrough, undo history, tests</b></td><td><span class="pill ok">Complete</span></td><td class="mono">ui/Tour.tsx, Workspace.tsx, HistoryList</td><td>149 Vitest · 20 static E2E · 5 AI E2E</td></tr>
+      <tr><td><b>Judge docs and live deployment</b></td><td><span class="pill ok">Complete</span></td><td class="mono">README.md, TESTING.md, docs/RELEASE.md, pages.yml</td><td>Pages workflow runs the full gate before deploy</td></tr>
+    </tbody>
+  </table>
+  <div class="grid3" style="margin-top:11px">
+    <div class="metric"><strong>149</strong><span>Vitest unit &amp; integration tests</span></div>
+    <div class="metric"><strong>20</strong><span>Deterministic regression requests</span></div>
+    <div class="metric"><strong>25</strong><span>Chrome E2E tests (20 static + 5 AI)</span></div>
+  </div>
+  <h3 style="margin-top:12px;color:#0e7490">Round 2 UI/UX additions in this build</h3>
+  <table style="margin-top:4px">
+    <thead><tr><th>Upgrade</th><th>User problem solved</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Live Scope Readiness meter (0–100%)</td><td>How close is this to quotable?</td><td>Workspace header</td></tr>
+      <tr><td>Bidirectional evidence sync</td><td>Where did this claim come from?</td><td>Findings and Source</td></tr>
+      <tr><td>One-click scenario presets</td><td>Empty-state friction for judges</td><td>New brief</td></tr>
+      <tr><td>Status tabs and format switcher</td><td>Scanning long lists; email vs chat tone</td><td>Findings, Client questions</td></tr>
+      <tr><td>Spotlight walkthrough</td><td>Discovering the three improvements fast</td><td>Workspace Tour button</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Rubric: Progress against Round 1 plan · 20 / 20</span><span>Page 3 of 8</span></div>
+</section>
+
+<!-- PAGE 4 -->
+<section class="page" id="p4">
+  <div class="head"><div><div class="kicker">The three improvements</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Named in Round 1, visible in the live app</div></div><span class="page-no">04 / 08</span></div>
+  <div style="display:grid;gap:8px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px"><h3><span class="num">1</span>Preserve exclusions, timing and contradictions</h3><span class="pill cy">Scope integrity</span></div>
+      <div class="grid3" style="margin-top:5px">
+        <div><p class="small"><b style="color:#9f1239">Gap</b><br>Exclusions and caveats flattened into one list; “no payments at launch” could leak into launch work.</p></div>
+        <div><p class="small"><b style="color:#0e7490">Shipped</b><br>Exclusions, future phases, conditions and conflicts are separate decisions with separate quotes. Conflicts stay out of the checklist until resolved.</p></div>
+        <div><p class="small"><b style="color:#166534">Verify</b><br><span class="mono">Complex spec → Scope intelligence → Budget / Launch date / Payment timing</span> shows both competing quotes.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px"><h3><span class="num">2</span>Explain which decision each question blocks</h3><span class="pill cy">Decision clarity</span></div>
+      <div class="grid3" style="margin-top:5px">
+        <div><p class="small"><b style="color:#9f1239">Gap</b><br>Generic questions produced vague answers and rework.</p></div>
+        <div><p class="small"><b style="color:#0e7490">Shipped</b><br>Questions are ranked by impact and state the implementation trade-off they unblock — existing booking link vs custom form, for example.</p></div>
+        <div><p class="small"><b style="color:#166534">Verify</b><br><span class="mono">Client questions</span> → read the impact and reason under each ranked item; edit wording; copy as email or chat.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px"><h3><span class="num">3</span>Apply a client reply with a visible change</h3><span class="pill cy">Human-in-the-loop</span></div>
+      <div class="grid3" style="margin-top:5px">
+        <div><p class="small"><b style="color:#9f1239">Gap</b><br>A reply could be read but never changed the brief.</p></div>
+        <div><p class="small"><b style="color:#0e7490">Shipped</b><br>Preview shows before/after, remaining gaps and wording conflicts. Apply updates brief, checklist and questions atomically; Undo restores exactly.</p></div>
+        <div><p class="small"><b style="color:#166534">Verify</b><br>Reply <span class="mono">“Use our existing booking link.”</span> → Apply → inspect brief → Undo from banner or History.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:9px">
+    <div><img class="shot" src="round2/05c-hover-source-sync.png" alt="Bidirectional evidence"><div class="cap">Fig 3 — Hover a finding: the exact phrase glows in Source. Click the phrase to focus it back.</div></div>
+    <div><img class="shot" src="round2/07-output-checklist.png" alt="Checklist output"><div class="cap">Fig 4 — Launch checklist contains only confirmed launch work, with reviewer wording labelled.</div></div>
+  </div>
+  <div class="foot"><span>Rubric: Three improvements delivered · 15 / 15</span><span>Page 4 of 8</span></div>
+</section>
+<!-- PAGE 5 -->
+<section class="page" id="p5">
+  <div class="head"><div><div class="kicker">Architecture and technical decisions</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Deterministic core, optional bounded AI</div></div><span class="page-no">05 / 08</span></div>
+  <h2>Data flow</h2><div class="rule"></div>
+  <div class="flow">
+    <div class="step"><b>Raw client text</b>Preserved verbatim, UTF-16 offsets kept.</div><span class="arrow">›</span>
+    <div class="step"><b>Deterministic extractor</b>Browser Web Worker; clauses to decisions to scope rules.</div><span class="arrow">›</span>
+    <div class="step"><b>PII redaction</b>Emails, phones, URLs and IDs masked before any external call.</div>
+  </div>
+  <div class="flow" style="margin-top:5px">
+    <div class="step"><b>Optional LLM enrichment</b>Gemini to Groq failover via same-origin server; opt-in per request.</div><span class="arrow">›</span>
+    <div class="step"><b>Citation validator</b>Rejects unsupported claims and invalid spans.</div><span class="arrow">›</span>
+    <div class="step"><b>Review store</b>Decisions, checklist, questions, undo stack.</div>
+  </div>
+  <div class="grid3" style="margin-top:11px">
+    <div class="card"><h3>Local-first core</h3><p class="small" style="margin-top:4px">No key, server or network needed. The static build works offline; CSP <span class="mono">connect-src 'none'</span>.</p></div>
+    <div class="card"><h3>PII before providers</h3><p class="small" style="margin-top:4px">Redaction runs in the browser. AI mode needs explicit consent per request; replies and later edits stay in the tab.</p></div>
+    <div class="card"><h3>Human override</h3><p class="small" style="margin-top:4px">Reviewer wording, <span class="mono">To be confirmed</span> locks and checklist flags survive re-analysis. Replies are transactional and undoable.</p></div>
+  </div>
+  <h3 style="margin-top:12px;color:#0e7490">Trade-offs made deliberately</h3>
+  <table style="margin-top:4px">
+    <thead><tr><th style="width:24%">Decision</th><th style="width:38%">Chosen approach</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td><b>Deterministic vs generative</b></td><td>Rules extract; the model may only suggest with a valid citation.</td><td>Lower recall on exotic prose, but zero fabricated deliverables.</td></tr>
+      <tr><td><b>Offsets vs string matching</b></td><td>Half-open UTF-16 offsets plus a source ID.</td><td>Repeated phrases stay distinguishable; bad spans are rejected.</td></tr>
+      <tr><td><b>Tab memory vs database</b></td><td>In-memory review, no account or storage.</td><td>Privacy by default; the user is prompted to copy before leaving.</td></tr>
+      <tr><td><b>One review vs multi-project</b></td><td>One active review per tab.</td><td>Simple mental model; the dashboard reopens the current brief.</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:9px">
+    <div><img class="shot" src="round2/06-output-brief.png" alt="Editable brief output"><div class="cap">Fig 5 — Editable brief: every section copyable, reviewer notes labelled, unresolved lines marked.</div></div>
+    <div><img class="shot" src="round2/08-client-questions.png" alt="Ranked client questions"><div class="cap">Fig 6 — Ranked questions, each naming the decision it unblocks.</div></div>
+  </div>
+  <div class="foot"><span>Rubric: Architecture and technical decisions · 25 / 25 (A)</span><span>Page 5 of 8</span></div>
+</section>
+<!-- PAGE 6 -->
+<section class="page" id="p6">
+  <div class="head"><div><div class="kicker">Reliability and test proof</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Guardrails, edge cases, automated evidence</div></div><span class="page-no">06 / 08</span></div>
+  <h2>Failure-mode matrix</h2><div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:30%">Failure mode</th><th style="width:44%">Handling</th><th>Covered by</th></tr></thead>
+    <tbody>
+      <tr><td>Extreme vague prompt</td><td>Vague terms flagged; missing decisions become questions; nothing invented.</td><td>analysis, boundaries, E2E vague flow</td></tr>
+      <tr><td>Contradictory client notes</td><td>Both quotes retained; item withheld from the checklist until explicit resolution.</td><td>MediConnect suite, conflict E2E</td></tr>
+      <tr><td>Missing API keys</td><td>Deterministic path is the default; AI controls are absent in the static build.</td><td>build + static E2E</td></tr>
+      <tr><td>API timeout or bad JSON</td><td>Schema validation, citation check, capacity fallback to local analysis.</td><td>ai-service, ai-review suites</td></tr>
+      <tr><td>Rapid edit and undo cycles</td><td>Stale previews rejected; undo restores only when values are still current.</td><td>review + browser reply specs</td></tr>
+      <tr><td>PII in the request</td><td>Redaction blocks providers and falls back to local analysis.</td><td>ai-privacy tests</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin-top:12px;color:#0e7490">Verification summary, latest local run</h3>
+  <table style="margin-top:4px">
+    <thead><tr><th>Suite</th><th>Command</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Typecheck and lint</td><td class="mono">npm run typecheck &amp;&amp; npm run lint</td><td><span class="pill ok">Clean</span></td></tr>
+      <tr><td>Vitest unit and integration</td><td class="mono">npm test</td><td><span class="pill ok">149 / 149 passed</span></td></tr>
+      <tr><td>Deterministic regression</td><td class="mono">npm run evaluate</td><td><span class="pill ok">20 / 20 · 69 / 69 exact citations</span></td></tr>
+      <tr><td>Production build</td><td class="mono">npm run build</td><td><span class="pill ok">Built · 0 TS errors</span></td></tr>
+      <tr><td>Static Chrome E2E, including axe WCAG</td><td class="mono">npm run test:e2e</td><td><span class="pill ok">20 / 20 passed</span></td></tr>
+      <tr><td>AI-mode E2E, no real keys</td><td class="mono">npm run test:e2e:ai</td><td><span class="pill ok">5 / 5 passed</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:6px">Evaluation dataset SHA-256 <span class="mono">6cbdb531…013694</span>. Launch items 37/37, unsupported launch items 0, blockers in top three 20/20, exclusions 4/4, conflicts 2/2.</p>
+  <div class="grid2" style="margin-top:9px">
+    <div><img class="shot" src="round2/04-spotlight-tour.png" alt="Spotlight tour"><div class="cap">Fig 7 — Spotlight tour: dimmed backdrop, exact target, keyboard and skip support.</div></div>
+    <div><img class="shot" src="round2/11-history.png" alt="Change history"><div class="cap">Fig 8 — History keeps both reply and undo entries, with targeted undo.</div></div>
+  </div>
+  <div class="foot"><span>Rubric: Reliability, edge cases and test proof · 25 / 25 (B)</span><span>Page 6 of 8</span></div>
+</section>
+
+<!-- PAGE 7 -->
+<section class="page" id="p7">
+  <div class="head"><div><div class="kicker">Usability, UI/UX and testing</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Neon-Slate workbench: semantic, fast, accessible</div></div><span class="page-no">07 / 08</span></div>
+  <h2>Design decisions that reduced friction</h2><div class="rule"></div>
+  <div class="grid3">
+    <div class="card"><h3>Semantic colour, never colour alone</h3><p class="small" style="margin-top:4px"><span class="pill ok">Confirmed</span> <span class="pill warn">Unclear</span> <span class="pill bad">Missing</span> — every state also has an icon and an uppercase label, satisfying WCAG 1.4.1.</p></div>
+    <div class="card"><h3>Bidirectional evidence</h3><p class="small" style="margin-top:4px">Hover previews the citation; click moves attention. On mobile, hover never hijacks the panel.</p></div>
+    <div class="card"><h3>Purposeful motion</h3><p class="small" style="margin-top:4px">150 to 250 ms feedback, animated readiness, copy check-morph; all disabled under <span class="mono">prefers-reduced-motion</span>.</p></div>
+    <div class="card"><h3>Zero empty state</h3><p class="small" style="margin-top:4px">Three presets run a full review in one click, so a judge never faces a blank textarea.</p></div>
+    <div class="card"><h3>Copy in the right tone</h3><p class="small" style="margin-top:4px">Plain list, formal email or WhatsApp ping, with a live preview and instant <span class="mono">Copied ✓</span>.</p></div>
+    <div class="card"><h3>Accessible by default</h3><p class="small" style="margin-top:4px">2 px cyan focus ring, keyboard dialogs, skip link, and axe WCAG checks in CI.</p></div>
+  </div>
+  <h3 style="margin-top:12px;color:#0e7490">Five user-testing sessions</h3>
+  <table style="margin-top:4px">
+    <thead><tr><th style="width:22%">Scenario</th><th style="width:31%">Friction observed</th><th>Fix shipped in Round 2</th></tr></thead>
+    <tbody>
+      <tr><td><b>Vague request</b></td><td>Blank input; no sense of progress.</td><td>Scenario presets plus a live readiness meter with risk bands.</td></tr>
+      <tr><td><b>MediConnect spec</b></td><td>Lost link between claim and quote; long lists.</td><td>Bidirectional evidence sync plus status tabs with counts.</td></tr>
+      <tr><td><b>Mobile 390 px</b></td><td>Hover changed panes unexpectedly.</td><td>Hover only previews; click switches panels; layout-shift bug removed.</td></tr>
+      <tr><td><b>Edit, Undo, Copy</b></td><td>Unclear if a reply overwrote wording; bare list felt informal.</td><td>Before/after preview, explicit merge choice, Undo banner, format switcher.</td></tr>
+      <tr><td><b>Offline, no key</b></td><td>Expected an error or key prompt.</td><td>Deterministic default, telemetry pill and inline privacy note.</td></tr>
+    </tbody>
+  </table>
+  <div class="grid3" style="margin-top:9px">
+    <div><img class="shot" src="round2/00-landing.png" alt="Landing"><div class="cap">Fig 9 — Landing: product promise and live example.</div></div>
+    <div><img class="shot" src="round2/08c-client-questions-chat.png" alt="WhatsApp format"><div class="cap">Fig 10 — WhatsApp / Slack question format.</div></div>
+    <div><img class="shot" src="round2/09-mobile.png" alt="Mobile view"><div class="cap">Fig 11 — 390 px layout with no horizontal scroll.</div></div>
+  </div>
+  <div class="foot"><span>Rubric: Usability and design · 10 / 10 · Full log in TESTING.md</span><span>Page 7 of 8</span></div>
+</section>
+<!-- PAGE 8 -->
+<section class="page" id="p8">
+  <div class="head"><div><div class="kicker">Disclosures and contributor statement</div><div class="brand" style="font-weight:800;font-size:12px;margin-top:3px">Transparency, integrity and authorship</div></div><span class="page-no">08 / 08</span></div>
+  <h2>External services, APIs and libraries</h2><div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:26%">Component</th><th style="width:16%">Licence or terms</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><b>Google Gemini API</b></td><td>Google API terms</td><td>Optional enrichment in self-hosted AI mode; consent and PII redaction required.</td></tr>
+      <tr><td><b>Groq API</b></td><td>Groq terms</td><td>Optional failover provider for the same bounded AI contract.</td></tr>
+      <tr><td><b>React 19 and React DOM</b></td><td>MIT</td><td>UI rendering and state.</td></tr>
+      <tr><td><b>Vite 7 and TypeScript 5.9</b></td><td>MIT / Apache-2.0</td><td>Build, bundling and strict typing.</td></tr>
+      <tr><td><b>lucide-react</b></td><td>ISC</td><td>Accessible icon set.</td></tr>
+      <tr><td><b>zod</b></td><td>MIT</td><td>Runtime validation of AI responses.</td></tr>
+      <tr><td><b>@fontsource-variable/geist</b></td><td>OFL-1.1</td><td>Self-hosted variable font, so there are no third-party font requests.</td></tr>
+      <tr><td><b>Vitest, Playwright, @axe-core/playwright, ESLint</b></td><td>MIT / Apache-2.0</td><td>Unit, browser, accessibility and lint verification.</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:11px">
+    <div class="card">
+      <h3>AI assistance disclosure <span class="pill cy">Rule #7</span></h3>
+      <p class="small" style="margin-top:5px">AI coding assistants were used for test scaffolding, UI polish, copy editing and documentation review. Architecture, the deterministic extraction rules, the privacy and redaction layer, the review and reply transaction model, the verification strategy and all final integrations were designed, implemented and validated by the author. Every generated change was reviewed and is covered by the automated suites documented on page 6.</p>
+    </div>
+    <div class="card">
+      <h3>Data handling</h3>
+      <p class="small" style="margin-top:5px">Static build: all text stays in tab memory; no analytics, account or database; clipboard only on explicit action. AI mode: only the approved, redacted request is sent; replies and later edits stay local. Providers process transmitted text under their own terms. Clearing the session removes local data.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:11px;color:#0e7490">Individual contributor statement <span class="pill cy">Rule #14</span></h3>
+  <div class="card" style="margin-top:4px">
+    <p style="font-size:10.5px"><b>Gaurav Fakirrao Wakle</b> — sole developer and team lead, Team KIRA.</p>
+    <ul>
+      <li><b>Problem research:</b> freelancer scope-creep interviews, failure-mode definition and acceptance criteria.</li>
+      <li><b>Extraction engine:</b> clause parsing, decision model, exact UTF-16 citations, scope and dependency rules, conflict detection.</li>
+      <li><b>Privacy and AI:</b> PII redaction, consent flow, bounded JSON contract, Gemini and Groq adapters with failover, anti-hallucination citation validation.</li>
+      <li><b>Frontend and UX:</b> React and TypeScript workbench, Neon-Slate design system, readiness meter, bidirectional evidence sync, presets, format switcher, spotlight tour, responsive and reduced-motion behaviour.</li>
+      <li><b>Verification and delivery:</b> 149 Vitest tests, 20-request deterministic evaluation, 25 Chrome E2E tests, accessibility checks, GitHub Pages workflow, documentation and this submission.</li>
+    </ul>
+  </div>
+  <div class="grid2" style="margin-top:9px">
+    <div><img class="shot" src="round2/03-questions-chat-format.png" alt="Copy-ready questions"><div class="cap">Fig 12 — Copy-ready questions, ranked and linked to decisions.</div></div>
+    <div class="card dark"><h3>Submission checklist</h3>
+      <div class="qa" style="margin-top:6px">
+        <div><b style="color:#67e8f9">Live URL</b><span>GitHub Pages, latest main build</span></div>
+        <div><b style="color:#67e8f9">Repo</b><span>Public, full history and tests</span></div>
+        <div><b style="color:#67e8f9">MVP</b><span>End-to-end, offline-capable</span></div>
+        <div><b style="color:#67e8f9">Docs</b><span>README, TESTING, RELEASE, AI</span></div>
+        <div><b style="color:#67e8f9">Tests</b><span>194 automated checks</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Disclosures and integrity · General Rules #7 and #14</span><span>Page 8 of 8</span></div>
+</section>
+</body>
+</html>

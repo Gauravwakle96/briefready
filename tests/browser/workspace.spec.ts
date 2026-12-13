@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { mkdir } from 'node:fs/promises'
 import { pottery } from '../../src/domain/sample'
+import { mediconnect } from '../fixtures/mediconnect'
 
 async function openExample(page:Page) {
   await page.goto('./')
@@ -25,8 +25,7 @@ async function previewBooking(page:Page,raw='Use our existing booking link.') {
   await button(page,'Preview change').click()
 }
 async function evidence(page:Page,name:string) {
-  await mkdir('docs/evidence',{recursive:true})
-  await page.screenshot({path:'docs/evidence/'+name+'.png',animations:'disabled'})
+  await page.screenshot({path:test.info().outputPath(name+'.png'),animations:'disabled'})
 }
 
 test('original wording, exact payment quote and pre-quote launch checklist',async({page})=>{
@@ -68,6 +67,48 @@ test('fresh contradictory launch statements and distinct phase evidence',async({
   await page.getByText('Future phases',{exact:false}).first().click()
   await expect(page.locator('.scope-group[open]')).toContainText(['Phase two'])
 })
+test('MediConnect conflict resolution preserves competing budget and timeline decisions', async ({ page }) => {
+  await analyseText(page, mediconnect)
+  await view(page, /Scope intelligence/).click()
+  const conflicts = page.locator('.scope-group').filter({ hasText: 'Conflicting instructions' })
+  await expect(conflicts).toContainText('Payment should happen after appointment confirmation.')
+  await expect(conflicts).toContainText('Customers should pay immediately during booking.')
+  await expect(conflicts).toContainText('₹95,000')
+  await expect(conflicts).toContainText('30 May 2027')
+  const payment = conflicts.locator('.scope-evidence').filter({ hasText: 'during booking or only after' })
+  await payment.getByRole('button', { name: 'Record a resolution' }).click()
+
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Client reply', { exact: true }).fill('Customers should pay after their appointment is confirmed.')
+  await dialog.getByRole('button', { name: 'Preview change' }).click()
+  await expect(dialog).toContainText('Customers should pay immediately during booking.')
+  await expect(dialog.locator('.diff')).toContainText('After appointment confirmation')
+  const apply = dialog.getByRole('button', { name: 'Apply change' })
+  await expect(apply).toBeDisabled()
+  await dialog.getByRole('checkbox', { name: 'Use this reply to resolve the previous instructions' }).check()
+  await apply.click()
+  await expect(payment).toHaveCount(0)
+  await expect(conflicts).toContainText('₹95,000')
+  await expect(conflicts).toContainText('30 May 2027')
+
+  await button(page, 'Undo').click()
+  await expect(payment).toContainText('Payment should happen after appointment confirmation.')
+  await expect(payment).toContainText('Customers should pay immediately during booking.')
+})
+test('preserves pasted line endings in the original request and evidence locations',async({page})=>{
+  await page.goto('./#new')
+  const original = '🏺 Workshop planning.\r\nNo online payments at launch.\rAdd a photo gallery.'
+  const input=page.getByLabel('Original client request')
+  await input.evaluate((field, raw) => {
+    const data = new DataTransfer()
+    data.setData('text/plain', raw)
+    field.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }))
+  }, original)
+  await button(page,'Analyse request').click()
+  await button(page,'Inspect Online payments').click()
+  expect(await page.getByLabel('Source text').textContent()).toBe(original)
+  await expect(page.locator('.finding.active')).toContainText('Request · line 2, column 1')
+})
 test('manual items, checkbox, editing, remove and restore',async({page})=>{
   await openExample(page);await output(page).getByRole('button',{name:'Checklist',exact:true}).click()
   await button(page,'Add item').click();await page.getByLabel('Reviewer wording').fill('Check the venue address')
@@ -89,7 +130,7 @@ test('a manual edit on the affected line needs an explicit merge choice',async({
 test('unfamiliar text can be classified and labelled as reviewer wording',async({page})=>{
   await analyseText(page,'Calibrate our starlight relay.')
   await page.getByLabel('Search findings').fill('starlight')
-  await button(page,'Inspect Review this wording').click();await button(page,'Correct finding').click()
+  await page.getByRole('button',{name:/Inspect Clarify .*starlight relay/i}).click();await button(page,'Correct finding').click()
   const dialog=page.getByRole('dialog')
   await dialog.getByRole('combobox',{name:'Status',exact:true}).selectOption('confirmed')
   await dialog.getByRole('combobox',{name:'Category',exact:true}).selectOption('deliverable')

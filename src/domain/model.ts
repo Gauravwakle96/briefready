@@ -6,9 +6,9 @@ export type Status = 'confirmed' | 'unclear' | 'missing'
 export type Category = 'auto' | 'website' | 'landing' | 'portfolio' | 'business' | 'other'
 export type Phase = 'launch' | 'later' | 'phase-two' | 'phase-three'
 export type Kind =
-  | 'objective' | 'deliverable' | 'constraint' | 'client' | 'developer'
+  | 'overview' | 'objective' | 'deliverable' | 'feature' | 'constraint' | 'client' | 'developer'
   | 'timing' | 'budget' | 'choice' | 'exclusion' | 'conditional' | 'conflict'
-  | 'coverage' | 'acceptance'
+  | 'coverage' | 'acceptance' | 'role' | 'dependency' | 'risk'
 
 export interface Source {
   id: string
@@ -34,7 +34,15 @@ export interface Decision {
   explanation: string
   condition?: string
   authorProvided?: boolean
+  alternatives?: string[]
+  derived?: true
+  relatedTopics?: string[]
+  aiSuggestion?: { signal: string; question: string }
 }
+
+export type FindingDraft = Pick<Decision, 'topic' | 'label' | 'value' | 'kind' | 'status'>
+  & Partial<Pick<Decision, 'explanation' | 'condition' | 'alternatives'>>
+  & { comparison?: string }
 
 export interface ProjectInput {
   name: string
@@ -47,6 +55,8 @@ export interface Analysis {
   source: Source
   category: Category
   decisions: Decision[]
+  ai?: { state: 'fallback'; reason?: 'capacity' | 'redaction' }
+    | { state: 'assisted'; provider: 'gemini' | 'groq'; model: string; rejected: number; suggestions: number }
 }
 
 export type Impact = 'Scope and effort' | 'Schedule' | 'Ownership' | 'Preference'
@@ -82,8 +92,10 @@ export const phaseLabels: Record<Phase, string> = {
 }
 
 export const kindLabels: Record<Kind, string> = {
+  overview: 'Project overview',
   objective: 'Objective',
   deliverable: 'Deliverable',
+  feature: 'Feature',
   constraint: 'Constraint',
   client: 'Client responsibility',
   developer: 'Developer responsibility',
@@ -92,14 +104,17 @@ export const kindLabels: Record<Kind, string> = {
   choice: 'Open decision',
   exclusion: 'Exclusion',
   conditional: 'Conditional',
-  conflict: 'Conflict',
+  conflict: 'Contradictory',
   coverage: 'Needs review',
   acceptance: 'Definition of done',
+  role: 'User role',
+  dependency: 'Dependency',
+  risk: 'Risk',
 }
 
 export function canEnterLaunch(decision: Decision) {
   return decision.status === 'confirmed'
-    && decision.kind === 'deliverable'
+    && (decision.kind === 'deliverable' || decision.kind === 'feature')
     && decision.phase === 'launch'
 }
 
@@ -110,6 +125,15 @@ export function citationText(citation: Citation, sources: readonly Source[]) {
     return undefined
   }
   return source.text.slice(citation.start, citation.end)
+}
+
+export function citationLocation(citation: Citation, sources: readonly Source[]) {
+  const source = sources.find(s => s.id === citation.sourceId)
+  if (!source || !citationText(citation, sources)) return undefined
+  const prefix = source.text.slice(0, citation.start)
+  const lines = prefix.split(/\r\n|\r|\n/u)
+  const origin = source.type === 'request' ? 'Request' : 'Reply'
+  return origin + ' · line ' + lines.length + ', column ' + (lines[lines.length - 1].length + 1)
 }
 
 export function decisionId(topic: string, phase: Phase = 'launch') {

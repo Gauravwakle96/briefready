@@ -11,6 +11,8 @@ import { Landing } from './ui/Landing'
 import { Intake } from './ui/Intake'
 import { Workspace } from './ui/Workspace'
 
+declare const __BRIEFREADY_AI__: boolean
+
 const routes = ['home','dashboard','new','review','privacy'] as const
 type Route = typeof routes[number]
 function currentRoute(): Route {
@@ -24,8 +26,9 @@ function Dashboard({state, example}: {state:Review|null; example:()=>void}) {
 }
 function Privacy({clear,reduce,setReduce}: {clear:()=>void;reduce:boolean;setReduce:(s:boolean)=>void}) {
   return <main id="main" className="shell single-page"><div className="eyebrow accent"><span className="line"/> Settings</div><h1 className="page-title">Privacy & preferences.</h1><div className="privacy-settings">
-    <section><ShieldCheck/><div><h2>Your words stay in this tab.</h2><p>Analysis runs locally in your browser. Requests, client replies and edits live in memory. Reloading the page or clearing the session removes them. Copy anything you want to keep first.</p></div></section>
-    <section><LockKeyhole/><div><h2>Data and permissions</h2><p>The app loads its own static files and fonts. It has no account, analytics, external model or project database. Copy sends the selected output to your device clipboard only when you choose it.</p></div></section>
+    <section><ShieldCheck/><div><h2>Local analysis and session privacy</h2><p>Local analysis happens in your browser. Requests, replies and edits live in memory in this tab. Reloading or clearing the session removes them. Copy anything you want to keep first.</p></div></section>
+    {__BRIEFREADY_AI__ && <section><LockKeyhole/><div><h2>Optional AI assistance</h2><p>If you choose AI and approve a redacted request, its text is sent to this server and the disclosed providers. Client replies and subsequent edits stay in your tab. Clearing a session removes the local copy. The providers handle transmitted text under their own terms.</p></div></section>}
+    <section><LockKeyhole/><div><h2>Data and permissions</h2><p>The app loads its own static files and fonts. It has no account, analytics or project database. Copy sends the selected output to your device clipboard only when you choose it.</p></div></section>
     <section><Monitor/><div><h2>Motion</h2><p>System reduced-motion preferences are always respected. You can also reduce motion for this tab.</p><label className="inline-check"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/>Reduce motion in this tab</label></div></section>
     <section><Trash2/><div><h2>Clear session</h2><p>Remove the current input, project review and reply history from this tab.</p><button className="button secondary small" onClick={clear}>Clear session</button></div></section></div></main>
 }

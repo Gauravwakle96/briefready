@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/browser',
+  testIgnore: '**/ai.spec.ts',
+  outputDir: 'test-results/static',
   fullyParallel: true,
   workers: 2,
   reporter: 'list',

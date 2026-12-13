@@ -1,9 +1,10 @@
 import { analyse } from './analyse'
 import { canEnterLaunch, concise, decisionId, MAX_REPLY_LENGTH, PENDING } from './model'
-import type { Decision, Source } from './model'
+import type { Citation, Decision, Source } from './model'
 import { applyPatches, checkedValue, event, putWording, visibleDecisions } from './review'
 import type { Patch, Review, WordingPatch } from './review'
-import { conditionalText, extractUrls, preciseDatePattern } from './text'
+import { readBudget, readPaymentTiming, readTimeline } from './commitments'
+import { conditionalText, extractUrls, phaseOf } from './text'
 
 export interface ReplyPreview {
   revision: number
@@ -15,6 +16,7 @@ export interface ReplyPreview {
   gaps: string[]
   manualIds: string[]
   conflict: boolean
+  unchanged?: true
   reason: string
 }
 const uncertain = /\b(?:tbd|unsure|not sure|not certain|not decided|undecided|perhaps|not yet|probably|either|or|don't know|don’t know|hopefully|can't confirm|cannot confirm)\b/iu
@@ -38,19 +40,28 @@ export function previewReply(state: Review, id: string, raw: string): ReplyPrevi
     preview.gaps = [target.label + ' — ' + PENDING]
     return preview
   }
-  if (conditionalText(trimmed) || uncertain.test(trimmed) || trimmed.endsWith('?'))
-    return leaveOpen('The reply is tentative or gives alternatives. Ask the client for one definite answer.')
   const decisions = analyse({ name: '', category: 'auto', text: raw }).decisions
-  if (decisions.some(d => d.kind === 'conflict')) return leaveOpen('The reply contains conflicting instructions. Ask which instruction applies.')
-  const find = (topic: string) => state.decisions.find(d => d.topic === topic && d.phase === target.phase)
-  const update = (d: Decision, value: string, kind = d.kind) => {
+  const onTopic = decisions.filter(d => d.topic === target.topic && d.citations.length)
+  if (onTopic.some(d => d.kind === 'conflict')) return leaveOpen('The reply repeats conflicting instructions. Ask which instruction applies.')
+  if (onTopic.length && !onTopic.some(d => d.phase === target.phase) && phaseOf(raw)) {
+    return leaveOpen('The reply refers to another phase. Clarify the phase before changing this decision.')
+  }
+  const explicit = onTopic.find(d => d.status === 'confirmed' && d.phase === target.phase)
+  const explicitText = explicit?.citations.map(c => raw.slice(c.start, c.end)).join(' ') ?? ''
+  if ((!explicit || ['reservation-method', 'reservation-url'].includes(target.topic))
+      && (conditionalText(trimmed) || uncertain.test(trimmed) || trimmed.endsWith('?'))) {
+    return leaveOpen('The reply is tentative or gives alternatives. Ask the client for one definite answer.')
+  }
+  const find = (topic: string) => state.decisions.find(d => d.topic === topic && d.phase === target.phase && d.kind !== 'conditional')
+  const update = (d: Decision, value: string, kind = d.kind, refs: Citation[] = [ref]) => {
     const previous = state.decisions.find(item => item.id === d.id)
     const after: Decision = { ...d, value, kind, status: 'confirmed', condition: undefined, authorProvided: false,
-      citations: [...d.citations, ref], explanation: 'Confirmed by the client reply. Earlier evidence is retained.' }
+      aiSuggestion: undefined, alternatives: undefined, derived: undefined,
+      citations: [...d.citations, ...refs], explanation: 'Confirmed by the client reply. Earlier evidence is retained.' }
     preview.patches.push({ id: d.id, before: previous, after })
     if (state.wording[d.id] !== undefined) preview.manualIds.push(d.id)
   }
-  const explicit = decisions.find(d => d.topic === target.topic && d.status === 'confirmed' && d.citations.length)
+  const replyCitations = explicit?.citations.map(c => ({ ...c, sourceId: source.id }))
   if (target.topic === 'reservation-method') {
     const reservations = find('reservations')
     if (!reservations || !canEnterLaunch(reservations)) return leaveOpen('The reservation outcome still needs review.')
@@ -82,21 +93,29 @@ export function previewReply(state: Review, id: string, raw: string): ReplyPrevi
     const urls = extractUrls(trimmed)
     if (negative.test(trimmed) || urls.length !== 1) return leaveOpen('Ask for one complete booking address, including https://.')
     update(target, urls[0], 'choice')
-  } else if (target.topic === 'launch-date') {
-    const dates = [...trimmed.matchAll(new RegExp(preciseDatePattern.source, 'giu'))]
-    if (negative.test(trimmed) || dates.length !== 1 || /\b(?:photos?|copy|images?|meeting|payment)\b/iu.test(trimmed) && !/\b(?:launch|deadline|go live|delivery)\b/iu.test(trimmed))
-      return leaveOpen('The reply needs a single launch target that can be attached to this decision.')
-    update(target, dates[0][0], 'timing')
+  } else if (explicit && !target.topic.startsWith('ownership-')) {
+    update(target, explicit.value, explicit.kind, replyCitations)
+  } else if (target.topic === 'payment-timing') {
+    const stage = /^(?:only\s+)?(?:during |at |after |once |before |in person\b|up[ -]?front\b)/iu.test(trimmed)
+      ? readPaymentTiming('Payment is due ' + trimmed, false) : undefined
+    if (!stage || stage.status !== 'confirmed') return leaveOpen('Specify the single step when customers should pay.')
+    update(target, stage.value, 'choice')
+  } else if (target.topic.endsWith('-date') || target.topic === 'project-deadline') {
+    const dateOnly = /^\d|^(?:[A-Z][a-z]+\s+\d|within\s+\d|in\s+\d)/u.test(trimmed)
+    const timing = dateOnly ? readTimeline(trimmed, false, true) : undefined
+    if (!timing || timing.status !== 'confirmed') return leaveOpen('The reply needs a single date or window for this milestone.')
+    update(target, timing.value, 'timing')
+  } else if (target.topic.startsWith('budget')) {
+    const budget = /^[$£€₹\d]|^(?:USD|INR|EUR|GBP|CAD|AUD)\s/iu.test(trimmed) ? readBudget(trimmed, false, true) : undefined
+    if (!budget || budget.status !== 'confirmed') return leaveOpen('The reply needs one budget or an agreed spending range.')
+    update(target, budget.value, 'budget')
   } else if (target.topic.startsWith('ownership-')) {
     const owner = explicit?.kind === 'client' || explicit?.kind === 'developer' ? explicit.kind :
       /^(?:we will|our team|the client|i will)[.! ]*$/iu.test(trimmed) ? 'client' :
       /^(?:you will|your team|the developer|the development team)[.! ]*$/iu.test(trimmed) ? 'developer' : undefined
-    if (!owner || negative.test(trimmed)) return leaveOpen('The reply needs to identify who will provide this content.')
+    if (!owner || negative.test(explicitText || trimmed)) return leaveOpen('The reply needs to identify who will take responsibility.')
     const subject = target.topic.slice(10).replace('copy', 'page copy').replace('schedule', 'schedule text')
-    update(target, explicit?.value ?? (owner === 'client' ? 'Client' : 'Developer') + ' will provide the ' + subject, owner)
-  } else if (explicit) {
-    if (explicit.phase !== target.phase) return leaveOpen('The reply refers to another phase. Clarify the phase before changing this decision.')
-    update(target, explicit.value, explicit.kind)
+    update(target, explicit?.value ?? (owner === 'client' ? 'Client' : 'Developer') + ' will provide the ' + subject, owner, replyCitations)
   } else if (target.kind === 'acceptance' && /\b(?:sign off|approve|done|passes?|pass|when|after)\b/iu.test(trimmed) && trimmed.split(/\s+/u).length >= 5) {
     update(target, concise(trimmed), 'acceptance')
   } else {
@@ -107,10 +126,16 @@ export function previewReply(state: Review, id: string, raw: string): ReplyPrevi
   if (target.status === 'confirmed' && proposed && target.value === proposed.value && target.kind === proposed.kind
       && preview.patches.every(p => p.before?.value === p.after?.value && p.before?.kind === p.after?.kind)) {
     preview.patches = []
+    preview.unchanged = true
     preview.reason = 'This reply matches the decision already recorded.'
     return preview
   }
   if (target.status === 'confirmed' && proposed && (target.value !== proposed.value || target.kind !== proposed.kind)) preview.conflict = true
+  const projected = { ...state, decisions: applyPatches(state.decisions, preview.patches, 'after') }
+  for (const d of visibleDecisions(projected).filter(d => d.status !== 'confirmed' && d.id !== target.id)) {
+    const gap = d.label + ' — ' + PENDING
+    if (!preview.gaps.includes(gap)) preview.gaps.push(gap)
+  }
   preview.reason = preview.conflict ? 'The reply changes previously recorded instructions. Review the earlier quote before applying.' : 'The client gave a specific answer to this decision.'
   return preview
 }
@@ -122,7 +147,7 @@ export function applyReply(state: Review, preview: ReplyPreview, choice: 'keep' 
   const wording: WordingPatch[] = preview.patches.map(({ id }) => ({
     id, before: state.wording[id], after: choice === 'replace' ? undefined : state.wording[id],
   }))
-  const title = state.decisions.find(d => d.id === preview.decisionId)?.label ?? 'client decision'
+  const title = visibleDecisions(state).find(d => d.id === preview.decisionId)?.label ?? 'client decision'
   return { ...state, sources: [...state.sources, preview.source], decisions: applyPatches(state.decisions, preview.patches, 'after'),
     wording: putWording(state.wording, wording, 'after'), history: event(state, {
       type: 'reply', title: 'Applied reply for ' + title, sourceId: preview.source.id, patches: preview.patches, wording,

@@ -1,7 +1,9 @@
 node_modules/
 dist/
+dist-ai/
 test-results/
 playwright-report/
 .serena/
 *.local
 .env*
+!.env.example

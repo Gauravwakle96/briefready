@@ -66,9 +66,9 @@ The app is named **BriefReady** in the current product brief. The checkout is at
 - [x] Separate parsing and extraction, evidence, scope and conflict rules, question ranking, reviewed state, reply lifecycle, output generation and UI.
 - [x] Derive the brief, checklist, questions and copied text from one reviewed state. Keep manual edits and completion state by item ID.
 - [x] Keep the reservation outcome and reservation implementation choice as separate decisions.
-- [x] Render all client content as text. Keep requests, replies and drafts in tab memory. Reload and Reset clear them.
-- [x] Verify that client text appears in no network request, URL, analytics event or persistent browser storage. Self-host app assets and fonts where practical.
-- [x] Work without accounts, an external model, a paid API or an integration. Keep any future model trial separate from the release path.
+- [x] Render client content as text and keep the local review in tab memory. Reload and Reset clear the local copy.
+- [x] Verify browser-only mode keeps client text out of network requests, URLs, analytics and persistent browser storage. Self-host app assets and fonts where practical.
+- [x] Keep browser-only mode available without accounts or provider keys. The separate AI build requires approval for each redacted request and retains local analysis on provider failure. [AI setup and verification](docs/AI.md)
 - [x] Check output escaping, bounded input handling, clipboard fallback, dependency advisories and any secrets in the files prepared for release.
 - [x] Document rule coverage. If a request falls outside supported language or document patterns, show which wording the reviewer needs to check.
 

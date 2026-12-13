@@ -7,17 +7,22 @@
     "dev": "vite",
     "preview": "vite preview",
     "build": "tsc --noEmit && vite build",
+    "build:ai": "tsc --noEmit && vite build --mode ai",
+    "start:ai": "node --env-file-if-exists=.env.server server/start.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "evaluate": "node scripts/evaluate.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:ai": "playwright test --config playwright.ai.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "lucide-react": "^1.89.0",
     "react": "^19.2.9",
-    "react-dom": "^19.2.9"
+    "react-dom": "^19.2.9",
+    "sirv": "^3.0.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

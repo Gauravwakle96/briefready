@@ -11,9 +11,9 @@ export function Badge({ status }: { status: Status }) {
   const Icon = status === 'confirmed' ? CircleCheck : status === 'unclear' ? CircleHelp : CircleDashed
   return <span className={'badge ' + status}><Icon size={12}/>{statusLabels[status]}</span>
 }
-export function Highlight({ source, citation }: { source: Source; citation?: Citation }) {
+export function Highlight({ source, citation, onMark }: { source: Source; citation?: Citation; onMark?: () => void }) {
   if (!citation || citation.sourceId !== source.id || citation.start < 0 || citation.end > source.text.length || citation.end <= citation.start) return <>{source.text}</>
-  return <>{source.text.slice(0, citation.start)}<mark key={citation.start + '-' + citation.end}>{source.text.slice(citation.start, citation.end)}</mark>{source.text.slice(citation.end)}</>
+  return <>{source.text.slice(0, citation.start)}<mark key={citation.start + '-' + citation.end} className="mark-glow" onClick={onMark} title={onMark ? 'Focus this finding' : undefined}>{source.text.slice(citation.start, citation.end)}</mark>{source.text.slice(citation.end)}</>
 }
 export function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)

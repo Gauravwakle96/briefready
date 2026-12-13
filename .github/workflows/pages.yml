@@ -27,6 +27,10 @@ jobs:
       - run: npm run test:e2e
         env:
           BRIEFREADY_BROWSER: chrome
+      - run: npm run build:ai
+      - run: npm run test:e2e:ai
+        env:
+          BRIEFREADY_BROWSER: chrome
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

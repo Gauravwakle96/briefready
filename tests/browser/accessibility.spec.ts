@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { mkdir, writeFile } from 'node:fs/promises'
 
 test('WCAG-tagged automated checks for the main screens and reply dialog',async({page})=>{
   const results: { screen:string; violations: { id:string; impact:string|null|undefined; help:string; nodes:unknown[] }[] }[]=[]
@@ -23,7 +22,6 @@ test('WCAG-tagged automated checks for the main screens and reply dialog',async(
   await page.keyboard.press('Escape')
   await page.getByRole('link',{name:'Settings',exact:true}).click();await check('Privacy and settings')
   await page.setViewportSize({width:390,height:844});await page.getByRole('link',{name:'Current brief'}).click();await check('Review mobile')
-  await mkdir('docs/evidence',{recursive:true})
-  await writeFile('docs/evidence/accessibility.json',JSON.stringify(results,null,2)+'\n')
+  await test.info().attach('accessibility', { body: JSON.stringify(results,null,2), contentType: 'application/json' })
   expect(results.filter(r=>r.violations.length),JSON.stringify(results.filter(r=>r.violations.length))).toEqual([])
 })

@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import ts from 'typescript-eslint'
 
 export default ts.config(
-  { ignores: ['dist', 'playwright-report', 'test-results', 'docs/evidence', '.serena'] },
+  { ignores: ['dist', 'dist-ai', 'playwright-report', 'test-results', 'docs/evidence', '.serena'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   { files: ['scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
