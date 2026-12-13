@@ -5,7 +5,7 @@ Paste a client message. BriefReady extracts what is actually agreed, flags what 
 vague or missing, and produces an editable brief, launch checklist and ranked
 client questions — every claim linked to the client's exact words.
 
-[Live demo](https://gauravwakle96.github.io/BriefReady/) · [Captioned walkthrough](https://gauravwakle96.github.io/BriefReady/demo/) · [Source repository](https://github.com/Gauravwakle96/BriefReady) · [User testing log](TESTING.md) · [Technical and judging evidence](docs/RELEASE.md) · [Round 2 submission PDF](BriefReady_Round2_Submission.pdf)
+[Live demo](https://gauravwakle96.github.io/BriefReady/) · [Vercel mirror](https://briefready-gamma-five.vercel.app/) · [Captioned walkthrough](https://gauravwakle96.github.io/BriefReady/demo/) · [Source repository](https://github.com/Gauravwakle96/BriefReady) · [User testing log](TESTING.md) · [Technical and judging evidence](docs/RELEASE.md) · [Round 2 submission PDF](BriefReady_Round2_Submission.pdf)
 
 > Built by **Gaurav Fakirrao Wakle** (solo developer) for CodeFrontier Round 2 · Team KIRA.
 > Build mode: `Local-First Deterministic Engine • Optional PII-Redacted Gemini/Groq`.
@@ -138,6 +138,25 @@ The evaluation dataset hash is
 `6cbdb5313990c9c97e246193f882465db2681d63f4462673e057ca9952013694`.
 
 ## Deployment
+
+### Vercel (alternative mirror)
+
+`vercel.json` is committed, so the project deploys with no extra configuration.
+
+Live mirror: <https://briefready-gamma-five.vercel.app/> (production, same build).
+
+```sh
+npm i -g vercel
+vercel login          # once, browser device flow
+vercel --prod         # or: vercel link && vercel --prod
+```
+
+Or import the repository at <https://vercel.com/new> and press **Deploy** — Vite
+is auto-detected, `npm run build` runs, `dist` is published. CI-less deployment,
+no environment variables required.
+
+### GitHub Pages (primary)
+
 
 GitHub Pages publishes `dist` from `main` via
 `.github/workflows/pages.yml`, which runs lint, typecheck, tests, evaluation,

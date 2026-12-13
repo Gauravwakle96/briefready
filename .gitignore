@@ -7,3 +7,6 @@ playwright-report/
 *.local
 .env*
 !.env.example
+
+.vercel
+.env*
