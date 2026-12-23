@@ -10,7 +10,7 @@ BriefReady turns a client message into an evidence-linked project brief, launch 
 - **Test and user evidence:** [TESTING.md](TESTING.md) · [docs/RELEASE.md](docs/RELEASE.md)
 - **Round 2 submission:** [BriefReady_Round2_Submission.pdf](public/BriefReady_Round2_Submission.pdf)
 
-> Release status: the Round 3 source is in the local working tree based on commit `018ddac`. It is not committed, deployed or submitted yet at the time of writing. Run the commands in this file again after the final commit.
+> Release status: Round 3 is committed on `main` and deployed to the live Vercel URL from the latest `main` commit. Submission is still pending.
 
 ## What Round 3 adds
 
@@ -103,10 +103,11 @@ Full script with expected results: [docs/DEMO.md](docs/DEMO.md).
 
 - **One tab, one review.** Reviews live in tab memory. Reload or Clear session removes them. There is no account, database or project sync.
 - **PWA scope.** Chrome on Windows was tested. Install prompt click, Firefox, Safari and native mobile installation were not tested. Offline AI failure was not tested in a browser because the static build has no API; the UI states the limitation.
+- **Host response headers.** Cached responses are stored with a clean body and without `Content-Encoding`, `Content-Length` or `Transfer-Encoding` headers, because Vercel's brotli header broke offline navigation. This was found during the live deployment check and fixed in `src/pwa-sw.ts`.
 - **TrustGuard evaluation.** The 20 cases are project engineering labels. The browser runner uses the same dataset as `npm run evaluate`. Independent human labelling and pilot evidence remain open.
 - **ScopeGuard.** Change extraction uses the same deterministic English rules as the main engine. Complex, mixed-language or vague follow-up messages may need manual edits or the **Needs clarification** decision.
 - **Accessibility.** Automated axe checks pass on the tested screens. Real assistive-technology sessions were not run.
-- **Deployment.** The public Vercel URL serves the last pushed build (`018ddac`) unless redeployed after the Round 3 commit. The old GitHub Pages URL is not used.
+- **Deployment.** The public Vercel URL serves the latest pushed and deployed Round 3 build. The old GitHub Pages URL is not used.
 
 ## Files added or changed in Round 3
 

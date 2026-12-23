@@ -8,7 +8,7 @@ Paste a client message. BriefReady extracts what is actually agreed, flags what 
 
 > Built by **Gaurav Fakirrao Wakle** (team lead) with **Team KUROYOSHI** (4 members) for CodeFrontier.
 > Build mode: `Local-First Deterministic Engine • Optional PII-Redacted Gemini/Groq • Offline-First PWA`.
-> Current release: Round 3 in this tree, based on commit `018ddac`. The live Vercel URL serves the last pushed commit until the Round 3 commit is deployed.
+> Current release: Round 3 on `main`, deployed to the live Vercel URL from the latest `main` commit.
 
 ## Quick start (zero config, zero keys)
 
@@ -151,7 +151,7 @@ vercel --prod         # or: vercel link && vercel --prod
 
 Or import the repository at <https://vercel.com/new> and press **Deploy** — Vite is auto-detected, `npm run build` runs, `dist` is published. No environment variables are required for the static build.
 
-The live URL serves the last pushed commit. Push the Round 3 commit and redeploy to publish the Round 3 build.
+The live URL serves the latest deployed `main` commit. After a change, push to `main` and run `vercel --prod` to publish it.
 
 ### GitHub Pages (legacy)
 

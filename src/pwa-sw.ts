@@ -1,9 +1,9 @@
 // Builds the service worker file from the real output files of a production
-// build. The cache version changes whenever the file list changes, so an old
-// app shell is removed after an update.
+// build. The cache version changes whenever the file list or worker logic
+// changes, so an old app shell is removed after an update.
 export function buildServiceWorker(files: readonly string[]): string {
   const unique = [...new Set(['./', ...files])].sort()
-  const fingerprint = unique.join('|')
+  const fingerprint = ['v2', ...unique].join('|')
   let hash = 5381
   for (let index = 0; index < fingerprint.length; index++) hash = ((hash * 33) ^ fingerprint.charCodeAt(index)) >>> 0
   const cacheName = 'briefready-shell-' + hash.toString(36)
@@ -11,9 +11,27 @@ export function buildServiceWorker(files: readonly string[]): string {
 const CACHE = ${JSON.stringify(cacheName)};
 const PRECACHE = ${JSON.stringify(unique, null, 2)};
 
+// fetch() already decodes the body. Hosts such as Vercel send Content-Encoding
+// and Content-Length for the compressed transfer; keeping those headers on the
+// decoded body breaks offline navigation. Store a clean response instead.
+async function cleanForCache(response) {
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
+  headers.delete('transfer-encoding');
+  const body = await response.arrayBuffer();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(cache => Promise.all(PRECACHE.map(async path => {
+        const response = await fetch(path, { cache: 'reload' });
+        if (!response.ok) throw new Error('Precache failed for ' + path);
+        await cache.put(path, await cleanForCache(response));
+      })))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -55,7 +73,7 @@ self.addEventListener('fetch', event => {
       fetch(request).then(response => {
         if (response && response.ok) {
           const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then(cache => cache.put('./index.html', copy)));
+          event.waitUntil(cleanForCache(copy).then(clean => caches.open(CACHE).then(cache => cache.put('./index.html', clean))));
         }
         return response;
       }).catch(() =>
@@ -71,7 +89,7 @@ self.addEventListener('fetch', event => {
     caches.match(request, { ignoreVary: true }).then(cached => cached || fetch(request).then(response => {
       if (response && response.ok && response.type === 'basic') {
         const copy = response.clone();
-        event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
+        event.waitUntil(cleanForCache(copy).then(clean => caches.open(CACHE).then(cache => cache.put(request, clean))));
       }
       return response;
     }).catch(() => new Response('', { status: 504, statusText: 'Offline' })))
