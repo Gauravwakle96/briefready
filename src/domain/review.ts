@@ -11,7 +11,7 @@ export interface Patch {
 export interface WordingPatch { id: string; before?: string; after?: string }
 export interface Event {
   seq: number
-  type: 'analysis' | 'edit' | 'reply' | 'undo'
+  type: 'analysis' | 'edit' | 'reply' | 'undo' | 'approval' | 'restore'
   title: string
   sourceId?: string
   patches?: Patch[]
@@ -19,6 +19,19 @@ export interface Event {
   undoOf?: number
   change?: { before: string; after: string }
 }
+export interface VersionSnapshot {
+  id: string
+  label: string
+  createdAt: string
+  decisions: Decision[]
+  wording: Record<string, string>
+  notes: Record<string, string>
+  questionWording: Record<string, { original: string; text: string }>
+  done: Record<string, boolean>
+  removed: Record<string, boolean>
+  sources: Source[]
+}
+
 export interface Review {
   analysis: Analysis
   sources: Source[]
@@ -29,6 +42,7 @@ export interface Review {
   done: Record<string, boolean>
   removed: Record<string, boolean>
   history: Event[]
+  versions: VersionSnapshot[]
 }
 
 export function startReview(analysis: Analysis): Review {
@@ -36,6 +50,16 @@ export function startReview(analysis: Analysis): Review {
     analysis, sources: [analysis.source], decisions: analysis.decisions.filter(d => !d.derived),
     wording: {}, notes: {}, questionWording: {}, done: {}, removed: {},
     history: [{ seq: 1, type: 'analysis', title: 'Reviewed the original request' }],
+    versions: [],
+  }
+}
+
+export function snapshot(state: Review, label: string): VersionSnapshot {
+  return {
+    id: 'version-' + (state.versions.length + 1) + '-' + (state.history.length + 1),
+    label, createdAt: new Date().toISOString(),
+    decisions: state.decisions, wording: state.wording, notes: state.notes,
+    questionWording: state.questionWording, done: state.done, removed: state.removed, sources: state.sources,
   }
 }
 

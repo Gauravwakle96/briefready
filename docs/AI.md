@@ -53,13 +53,13 @@ Reloading or clearing the tab removes the app's local review. Provider processin
 
 ## Hosting and verification
 
-`npm run build` outputs the GitHub Pages build to `dist/`. `npm run build:ai` outputs the assets for the Node server to `dist-ai/`. For public use, serve the AI assets and API from one HTTPS origin behind a managed host or TLS proxy. The Node process serves HTTP internally. The host must allow the AI request time and avoid logging request bodies. Configure access controls or quota limits at the hosting edge before exposing a shared provider key to public traffic. Origin checks cover browser requests. They do not authenticate API callers.
+`npm run build` outputs the static build (plus `sw.js`) to `dist/`. `npm run build:ai` outputs the assets for the Node server (plus `sw.js`) to `dist-ai/`. For public use, serve the AI assets and API from one HTTPS origin behind a managed host or TLS proxy. The Node process serves HTTP internally. The host must allow the AI request time and avoid logging request bodies. Configure access controls or quota limits at the hosting edge before exposing a shared provider key to public traffic. Origin checks cover browser requests. They do not authenticate API callers.
 
 The API also uses in-memory limits of six analysis requests per minute per direct peer, 24 per minute per process and two simultaneous requests. A reverse proxy may put visitors behind the same peer address. These limits reset when the process restarts and do not enforce the providers' billing limits.
 
 - `npm run test:e2e:ai` runs the built app against local simulated upstream responses. It verifies consent, source highlighting, reviewer confirmation, provider failover, local fallback and the redaction guard without keys.
 - Live synthetic calls using both default models returned six exact quoted findings from Gemini and nine from Groq after one generation retry. These checks verified connectivity and exact quotation matching on a sample. There is no independently labelled cross-industry precision or recall estimate for the AI mode.
 - The MediConnect regression fixture contains the two supplied conflicting payment sentences. Its other budgets, dates, responsibilities and scope details are synthetic. It exercises the deterministic rules and guarded Apply/Undo.
-- The current AI integration is in the local checkout. The public GitHub Pages deployment still serves the earlier browser-only release. [Public site](https://gauravwakle96.github.io/BriefReady/)
+- The AI integration is in the local checkout and is not deployed to the public static site. The public Vercel deployment serves the browser-only build. [Public site](https://briefready-gamma-five.vercel.app/)
 
 [Evaluation methodology and release evidence](RELEASE.md) · [MediConnect fixture](../tests/fixtures/mediconnect.ts)

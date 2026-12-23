@@ -1,0 +1,284 @@
+[
+  {
+    "id": "A1",
+    "request": "Create a website for our climbing club. Add a contact form at launch. We will supply the copy.",
+    "launch": [
+      "scope",
+      "contact"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "acceptance"
+    ]
+  },
+  {
+    "id": "A2",
+    "request": "Create a website for our climbing club. No contact form at launch. We will supply the copy.",
+    "launch": [
+      "scope"
+    ],
+    "excluded": [
+      "contact"
+    ],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "acceptance"
+    ]
+  },
+  {
+    "id": "B1",
+    "request": "For our art fair, include the schedule. Add a photo gallery at launch.",
+    "launch": [
+      "schedule",
+      "gallery"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-schedule"
+    ]
+  },
+  {
+    "id": "B2",
+    "request": "For our art fair, include the schedule. Add a photo gallery in phase two.",
+    "launch": [
+      "schedule"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-schedule"
+    ]
+  },
+  {
+    "id": "C1",
+    "request": "Build a site for our theatre. Include online payments.",
+    "launch": [
+      "scope",
+      "payments"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  },
+  {
+    "id": "C2",
+    "request": "Build a site for our theatre. Include online payments only if the producer approves.",
+    "launch": [
+      "scope"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "payments"
+    ]
+  },
+  {
+    "id": "D1",
+    "request": "Build a landing page. No user accounts at launch. Add user accounts at launch.",
+    "launch": [
+      "scope"
+    ],
+    "excluded": [],
+    "conflicts": [
+      "accounts"
+    ],
+    "firstBlockers": [
+      "accounts"
+    ]
+  },
+  {
+    "id": "D2",
+    "request": "Build a landing page. No user accounts at launch. Add user accounts after launch.",
+    "launch": [
+      "scope"
+    ],
+    "excluded": [
+      "accounts"
+    ],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  },
+  {
+    "id": "E1",
+    "request": "Design a website for our lecture series. Display the schedule. Launch by 18 May 2027.",
+    "launch": [
+      "scope",
+      "schedule"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "ownership-schedule"
+    ]
+  },
+  {
+    "id": "E2",
+    "request": "Design a website for our lecture series. Display the schedule. Launch soon.",
+    "launch": [
+      "scope",
+      "schedule"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date"
+    ]
+  },
+  {
+    "id": "F1",
+    "request": "Build a portfolio for our calligrapher. Include testimonials and a newsletter. We will write the copy.",
+    "launch": [
+      "scope",
+      "testimonials",
+      "newsletter"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "acceptance"
+    ]
+  },
+  {
+    "id": "F2",
+    "request": "Make a restaurant site. Add a way to reserve a table and show the menu. No online payments at launch.",
+    "launch": [
+      "scope",
+      "reservations",
+      "menu"
+    ],
+    "excluded": [
+      "payments"
+    ],
+    "conflicts": [],
+    "firstBlockers": [
+      "reservation-method"
+    ]
+  },
+  {
+    "id": "F3",
+    "request": "We need a website for a ceramics exhibition. Add a location map. The budget is INR 65000. The developer will provide the final copy.",
+    "launch": [
+      "scope",
+      "map"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "acceptance"
+    ]
+  },
+  {
+    "id": "F4",
+    "request": "Create a site for our bicycle shop. Include a product catalog and a shopping cart. Add online payments in phase three.",
+    "launch": [
+      "scope",
+      "catalog",
+      "cart"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  },
+  {
+    "id": "F5",
+    "request": "Display a contact form. A blog would be optional. We will send photos. Go live on 2 October 2027.",
+    "launch": [
+      "contact"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "blog"
+    ]
+  },
+  {
+    "id": "F6",
+    "request": "We need a class schedule. We will provide the final schedule. We also need a newsletter.",
+    "launch": [
+      "schedule",
+      "newsletter"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "acceptance"
+    ]
+  },
+  {
+    "id": "F7",
+    "request": "Build a five-page website for our clinic. Add a search bar. No analytics at launch. Use WordPress.",
+    "launch": [
+      "scope",
+      "search"
+    ],
+    "excluded": [
+      "analytics"
+    ],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  },
+  {
+    "id": "F8",
+    "request": "Build a landing page. Add a gallery. Exclude the gallery at launch. Let people reserve a seat.",
+    "launch": [
+      "scope",
+      "reservations"
+    ],
+    "excluded": [],
+    "conflicts": [
+      "gallery"
+    ],
+    "firstBlockers": [
+      "gallery"
+    ]
+  },
+  {
+    "id": "F9",
+    "request": "Add a blog for launch. Add a downloadable brochure. Our goal is to inform new volunteers.",
+    "launch": [
+      "blog",
+      "download"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  },
+  {
+    "id": "F10",
+    "request": "For our members, add a login and a FAQ section. We can supply photos. For reference, their site already has payments.",
+    "launch": [
+      "accounts",
+      "faq"
+    ],
+    "excluded": [],
+    "conflicts": [],
+    "firstBlockers": [
+      "launch-date",
+      "ownership-copy"
+    ]
+  }
+]

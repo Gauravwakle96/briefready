@@ -84,7 +84,7 @@
       <span class="tag">ROUND 2 · THE BUILD</span>
     </div>
     <div style="margin-top:24mm">
-      <div class="kicker">CodeFrontier · Team KIRA · Functional Prototype &amp; Technical Proof</div>
+      <div class="kicker">CodeFrontier · Team KUROYOSHI · Functional Prototype &amp; Technical Proof</div>
       <h1 style="margin-top:8px">BriefReady</h1>
       <div style="font-size:17px;color:#cbd5e1;margin-top:6px;letter-spacing:-.01em">Anti-Hallucination Project Brief &amp; Scope Audit Workbench</div>
       <p class="sub">Turn a client message into an evidence-linked brief, launch checklist and ranked questions — without inventing a single requirement. Local-first, offline-capable, with optional PII-redacted AI enrichment.</p>
@@ -96,10 +96,10 @@
       <div class="metric"><strong>100%</strong><span>Offline-capable core</span></div>
     </div>
     <div class="grid2" style="margin-top:8mm">
-      <div class="card"><h3>Live deployment</h3><p style="margin-top:4px"><a href="https://gauravwakle96.github.io/BriefReady/">gauravwakle96.github.io/BriefReady</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Static build · zero keys · no network calls</p></div>
-      <div class="card"><h3>Source repository</h3><p style="margin-top:4px"><a href="https://github.com/Gauravwakle96/BriefReady">github.com/Gauravwakle96/BriefReady</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Public · full history and test suites</p></div>
-      <div class="card"><h3>Verified build</h3><p class="mono" style="margin-top:4px;font-size:9px">commit 8c61571 · Node 24 · Vite 7</p><p class="small" style="color:#9fb3c8;margin-top:4px">Local-First Deterministic Engine<br>+ Optional PII-Redacted Gemini / Groq</p></div>
-      <div class="card"><h3>Submitted by</h3><p style="margin-top:4px;font-size:10px;color:#fff"><b>Gaurav Fakirrao Wakle</b></p><p class="small" style="color:#9fb3c8;margin-top:3px">Solo developer · Team KIRA</p></div>
+      <div class="card"><h3>Live deployment</h3><p style="margin-top:4px"><a href="https://briefready-gamma-five.vercel.app/">briefready-gamma-five.vercel.app</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Static HTTPS build on Vercel · zero keys · no network calls</p></div>
+      <div class="card"><h3>Source repository</h3><p style="margin-top:4px"><a href="https://github.com/Gauravwakle96/briefready">github.com/Gauravwakle96/briefready</a></p><p class="small" style="color:#9fb3c8;margin-top:4px">Public · full history and test suites</p></div>
+      <div class="card"><h3>Verified build</h3><p class="mono" style="margin-top:4px;font-size:9px">commit 018ddac · Node 24 · Vite 7</p><p class="small" style="color:#9fb3c8;margin-top:4px">Local-First Deterministic Engine<br>+ Optional PII-Redacted Gemini / Groq</p></div>
+      <div class="card"><h3>Submitted by</h3><p style="margin-top:4px;font-size:10px;color:#fff"><b>Gaurav Fakirrao Wakle</b></p><p class="small" style="color:#9fb3c8;margin-top:3px">Team lead · Team KUROYOSHI (4 members)</p></div>
     </div>
     <div class="foot"><span>BriefReady · Round 2 Submission</span><span>Page 1 of 8 · Cover &amp; verification</span></div>
   </div>
@@ -335,22 +335,23 @@
       <p class="small" style="margin-top:5px">Static build: all text stays in tab memory; no analytics, account or database; clipboard only on explicit action. AI mode: only the approved, redacted request is sent; replies and later edits stay local. Providers process transmitted text under their own terms. Clearing the session removes local data.</p>
     </div>
   </div>
-  <h3 style="margin-top:11px;color:#0e7490">Individual contributor statement <span class="pill cy">Rule #14</span></h3>
+  <h3 style="margin-top:11px;color:#0e7490">Individual contributor statements · Team KUROYOSHI <span class="pill cy">Rule #14</span></h3>
   <div class="card" style="margin-top:4px">
-    <p style="font-size:10.5px"><b>Gaurav Fakirrao Wakle</b> — sole developer and team lead, Team KIRA.</p>
-    <ul>
-      <li><b>Problem research:</b> freelancer scope-creep interviews, failure-mode definition and acceptance criteria.</li>
-      <li><b>Extraction engine:</b> clause parsing, decision model, exact UTF-16 citations, scope and dependency rules, conflict detection.</li>
-      <li><b>Privacy and AI:</b> PII redaction, consent flow, bounded JSON contract, Gemini and Groq adapters with failover, anti-hallucination citation validation.</li>
-      <li><b>Frontend and UX:</b> React and TypeScript workbench, Neon-Slate design system, readiness meter, bidirectional evidence sync, presets, format switcher, spotlight tour, responsive and reduced-motion behaviour.</li>
-      <li><b>Verification and delivery:</b> 149 Vitest tests, 20-request deterministic evaluation, 25 Chrome E2E tests, accessibility checks, GitHub Pages workflow, documentation and this submission.</li>
-    </ul>
+    <table>
+      <thead><tr><th style="width:21%">Member</th><th style="width:13%">Role</th><th>Contribution</th></tr></thead>
+      <tbody>
+        <tr><td><b>Gaurav Fakirrao Wakle</b></td><td>Team lead</td><td>Problem research, decision contract, extraction rules and UTF-16 citations, PII redaction and optional Gemini/Groq, Neon-Slate workbench, tests, Vercel deployment, documentation and this submission.</td></tr>
+        <tr><td><b>Rudransh Jaiswal</b></td><td>Member</td><td>Frontend development, UI/UX design, responsive two-panel workspace, reply preview, editing and copy controls.</td></tr>
+        <tr><td><b>Omkar Jadhav</b></td><td>Member</td><td>Analysis engine, sentence and clause extraction, source span matching, requirement classification and conflict detection.</td></tr>
+        <tr><td><b>Vaibhav Kawde</b></td><td>Member</td><td>Primary research, held-out test cases, Vitest and Playwright validation, pilot coordination and documentation.</td></tr>
+      </tbody>
+    </table>
   </div>
   <div class="grid2" style="margin-top:9px">
     <div><img class="shot" src="round2/03-questions-chat-format.png" alt="Copy-ready questions"><div class="cap">Fig 12 — Copy-ready questions, ranked and linked to decisions.</div></div>
     <div class="card dark"><h3>Submission checklist</h3>
       <div class="qa" style="margin-top:6px">
-        <div><b style="color:#67e8f9">Live URL</b><span>GitHub Pages, latest main build</span></div>
+        <div><b style="color:#67e8f9">Live URL</b><span>Vercel HTTPS, latest main build</span></div>
         <div><b style="color:#67e8f9">Repo</b><span>Public, full history and tests</span></div>
         <div><b style="color:#67e8f9">MVP</b><span>End-to-end, offline-capable</span></div>
         <div><b style="color:#67e8f9">Docs</b><span>README, TESTING, RELEASE, AI</span></div>

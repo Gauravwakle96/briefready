@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, FileSearch, GitBranch, History, Layers, MessageSquareText, RotateCcw, Sparkles, TextQuote } from 'lucide-react'
+import { ArrowLeft, BookOpen, FileSearch, GitBranch, GitCompare, History, Layers, MessageSquareText, RotateCcw, ShieldCheck, Sparkles, TextQuote } from 'lucide-react'
 import { categoryLabels } from '../domain/model'
 import type { Citation, Decision } from '../domain/model'
 import { canUndo, undoReply, visibleDecisions } from '../domain/review'
@@ -11,9 +11,11 @@ import { Outputs } from './Outputs'
 import { HistoryList, QuestionList, ReplyStudio, Scope } from './Decisions'
 import { ReadinessMeter } from './Readiness'
 import { Tour } from './Tour'
+import { Changes } from './Changes'
+import { Trust } from './Trust'
 import { readiness } from '../domain/readiness'
 
-const views = [{id:'review', name:'Review', icon:Layers},{id:'scope',name:'Scope intelligence',icon:GitBranch},{id:'questions',name:'Client questions',icon:MessageSquareText},{id:'history',name:'History',icon:History}] as const
+const views = [{id:'review', name:'Review', icon:Layers},{id:'scope',name:'Scope intelligence',icon:GitBranch},{id:'questions',name:'Client questions',icon:MessageSquareText},{id:'changes',name:'Client changes',icon:GitCompare},{id:'trust',name:'Trust & evidence',icon:ShieldCheck},{id:'history',name:'History',icon:History}] as const
 export function Workspace({ state, update, edit, notify }: { state:Review; update:Update; edit:()=>void; notify:(s:string)=>void }) {
   const [view,setView]=useState<typeof views[number]['id']>('review')
   const [panel,setPanel]=useState('findings')
@@ -61,7 +63,7 @@ export function Workspace({ state, update, edit, notify }: { state:Review; updat
       <div className={'workspace-grid show-'+panel} ref={holder}><SourcePanel key={pick} state={state} selected={selected} citation={currentEvidence} edit={edit} focus={()=>{setPanel('findings')}}/>
         <Findings state={state} update={update} selected={selected} select={select} sync={hoverSync} openReply={d=>setReplyId(d.id)}/>
         <Outputs state={state} update={update} select={(d,c)=>{select(d,c);setPanel('source')}} notify={notify}/></div></>:
-      view==='scope'?<Scope state={state} select={select} openReply={d=>setReplyId(d.id)}/>:view==='questions'?<QuestionList state={state} update={update} openReply={d=>setReplyId(d.id)} notify={notify}/>:<HistoryList state={state} update={update} notify={notify}/>}
+      view==='scope'?<Scope state={state} select={select} openReply={d=>setReplyId(d.id)}/>:view==='questions'?<QuestionList state={state} update={update} openReply={d=>setReplyId(d.id)} notify={notify}/>:view==='changes'?<Changes state={state} update={update} notify={notify}/>:view==='trust'?<Trust state={state} notify={notify}/>:<HistoryList state={state} update={update} notify={notify}/>}
     {tour && <Tour close={()=>setTour(false)} go={(v,p)=>{setView(v);if(p)setPanel(p)}}/>}
     {reply && <ReplyStudio state={state} target={reply} update={update} close={()=>setReplyId('')} notify={notice}/>}</main>
 }

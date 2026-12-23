@@ -1,5 +1,25 @@
 # BriefReady · release and judging notes
 
+## Round 3 release (The Finish) — 23 December 2026
+
+Round 3 adds three upgrades to the Round 2 workbench: **ScopeGuard** (client change management with approvals and version restore), **TrustGuard** (per-finding evidence verification, in-browser 20-case evaluation and audit JSON export) and an **Offline-First PWA** (build-generated service worker, verified offline-ready state, optional install and error boundary). Round 2 behaviour and privacy guarantees are kept. Full notes: [ROUND3.md](../ROUND3.md). Judge demo script: [DEMO.md](DEMO.md).
+
+| Round 3 check | Observed result (Node 24.14.1, Windows 11, Chrome stable) |
+| --- | --- |
+| Lint and strict typecheck | Pass |
+| Vitest | 176/176 passed across 8 files, including 17 ScopeGuard change tests and 10 TrustGuard audit tests |
+| Deterministic evaluation | 20/20 passed against the project engineering labels; 69/69 exact citations, 37/37 expected launch items, 0 unsupported launch claims, 20/20 blockers in the top three, 0 misses |
+| Static and AI builds | Both passed. `dist/sw.js` and `dist-ai/sw.js` are generated with 15 app-shell precache entries; demo media, PDFs and evidence images are excluded |
+| Static Chrome E2E | 24/24 passed, including ScopeGuard, TrustGuard, privacy with app-shell cache assertions, 2 PWA tests and axe accessibility checks |
+| AI Chrome E2E | 5/5 passed against the local simulated provider server |
+
+- **PWA evidence:** first visit registers and verifies the cache; offline reload opens the app; the status chip shows Offline and Offline ready only when the page is controlled and essential files are verified; local analysis and the 20-case evaluation work offline; direct offline navigation works; reconnect shows Online; a second visit keeps one clean `briefready-shell-*` cache. Cache matching uses `ignoreVary` because the preview server sends `Vary` headers.
+- **ScopeGuard evidence:** the browser test compares `Please add a photo gallery. Launch by 19 April 2027.`, rejects the date, accepts the gallery, applies with confirmation, checks the brief and checklist, restores Approved version 1 and confirms history entries.
+- **TrustGuard evidence:** the browser test inspects the Schedule finding, runs the 20-case evaluation and downloads `briefready-audit-*.json`. The UI states that evaluation labels are project engineering labels, not an independent accuracy measure.
+- **Privacy after PWA:** only `briefready-shell-*` caches may exist; private request text, edits and replies are absent from cache keys and entries and from network requests, URLs, local/session storage and IndexedDB. Reload clears the review.
+- **Release status:** the Round 3 source was verified in the local working tree based on commit `018ddac`. It must be committed and deployed to Vercel before the live URL serves Round 3. The public static demo does not call AI providers.
+- **Limitations:** Chrome on Windows only; install prompt click, Firefox, Safari and real mobile install were not tested; offline AI API failure was not tested in a browser; independent human labelling of the evaluation set and real assistive-technology sessions remain open.
+
 ## Starting point and build record
 
 The checkout had no commits and no remote. The prior session created the project specification, a React/Vite scaffold and four initial domain files. Its typecheck failed on an ES2023 array method under the ES2022 target. There was no browser entry point, reviewed state, user interface or test suite. This implementation reused the original modules and repaired the compatibility and dependency issues. The local checkout keeps the earlier Reqwise directory name. BriefReady is the public product name in the latest build brief.
@@ -61,7 +81,7 @@ React and strict TypeScript implement the UI and contracts. Vite bundles the app
 
 The judge walkthrough was recorded directly against the public Pages build at revision `689d138`. It uses the real worker, copy control, Apply and Undo, followed by analysis of a fresh request. The recording has 14 English caption cues. Playback metadata reports 93 seconds, including recording setup and final frames. The screen recording predates the optional client-question wording editor. That editor has a separate browser case for edit, copy, reply and Undo.
 
-[Captioned walkthrough](https://gauravwakle96.github.io/BriefReady/demo/) · [Public deployment run for the recorded build](https://github.com/Gauravwakle96/BriefReady/actions/runs/48655147619) · [Accessibility scan](evidence/accessibility.json)
+[Captioned walkthrough](https://briefready-gamma-five.vercel.app/demo) · Historical deployment run for the recorded build](https://github.com/Gauravwakle96/BriefReady/actions/runs/48655147619) · [Accessibility scan](evidence/accessibility.json)
 
 ## Local AI and MediConnect verification
 
@@ -74,7 +94,7 @@ The judge walkthrough was recorded directly against the public Pages build at re
 | Dependency audit and credential scan | npm reported zero vulnerabilities. The credential scan reported zero matches in repository text and built assets. |
 | Node startup | The AI build started on loopback port 4179. With no keys configured, the status route reported zero providers and the analysis API returned the local-fallback status. |
 
-The MediConnect fixture reproduces the two supplied payment statements. The other healthcare details are synthetic. The AI browser suite and live synthetic provider checks cover connectivity, exact citations and fallback. Independent assessment of interpretation quality is pending. The public Pages site serves the earlier static release. The changes above are in the local checkout. [AI architecture, pricing and privacy](AI.md) · [MediConnect fixture](../tests/fixtures/mediconnect.ts)
+The MediConnect fixture reproduces the two supplied payment statements. The other healthcare details are synthetic. The AI browser suite and live synthetic provider checks cover connectivity, exact citations and fallback. Independent assessment of interpretation quality is pending. The public Vercel site serves the last pushed static release. AI-mode source and verification are in the local checkout and are not part of the live static build. [AI architecture, pricing and privacy](AI.md) · [MediConnect fixture](../tests/fixtures/mediconnect.ts)
 
 ## Team and material disclosures
 

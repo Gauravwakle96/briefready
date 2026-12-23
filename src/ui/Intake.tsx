@@ -125,6 +125,7 @@ export function Intake({ input, setInput, onDone, hasReview }: { input: ProjectI
           <p>The exact request in the field above will go to {providers[0].id === 'gemini' ? 'Google Gemini' : 'Groq'}
             {providers.length > 1 ? ' and may also go to Groq if Gemini fails' : ''}. Review suggestions before adding them to confirmed scope.</p>
           <p>Remove all personal, sensitive and confidential information before using AI. Choose Local only if you need to keep it in the request.</p>
+          <p>AI assistance needs an internet connection. Local analysis works offline.</p>
           {providers.some(provider => provider.id === 'gemini') && <p>Google may use free-tier requests and responses to improve its products, including human review. <a href="https://ai.google.dev/gemini-api/terms#data-use-unpaid" target="_blank" rel="noreferrer">Gemini data terms</a></p>}
           {providers.some(provider => provider.id === 'groq') && <p>Groq may temporarily retain requests and responses for reliability or abuse monitoring. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">Groq data policy</a></p>}
           <label><input type="checkbox" checked={consent} onChange={event => { setConsent(event.target.checked); setError('') }}/> This request is redacted and I have permission to send it to the listed providers.</label>
