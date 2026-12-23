@@ -5,5 +5,6 @@ import App from './App'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import './styles.css'
 import './neon.css'
+import './polish.css'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary><App/></ErrorBoundary></StrictMode>)
